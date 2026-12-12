@@ -1,5 +1,5 @@
 import Papa from "papaparse";
-import { apps, demo } from "./engine.mjs";
+import { apps, demo, defaultMask, validName, priceOK } from "./engine.mjs";
 export const headers = [
   [
     ["Empleado", "Estado"],
@@ -59,9 +59,10 @@ export function join(texts) {
     });
     return lines.map((r) => r.map((v) => v.trim()));
   });
+  const names = subs.map((r) => r[0]);
   const staff = new Map(),
     contracts = new Map(),
-    seats = apps.map(() => new Map());
+    seats = names.map(() => new Map());
   const valid = (n) => /^\d+$/.test(n) && Number(n) <= 100000;
   hr.forEach(([id, status], i) => {
     if (staff.has(id)) fail(0, i + 2, "duplicate");
@@ -74,13 +75,18 @@ export function join(texts) {
   });
   subs.forEach(([app, n, price], i) => {
     if (contracts.has(app)) fail(1, i + 2, "duplicate");
-    if (!apps.includes(app) || !valid(n) || !valid(price) || !Number(price))
+    if (!validName(app) || !valid(n) || !priceOK(Number(price)))
       fail(1, i + 2, "value");
     contracts.set(app, { n: +n, price: +price, sub: i + 2 });
   });
-  if (contracts.size !== 6) fail(1, 1, "missing");
+  if (
+    !contracts.size ||
+    contracts.size > 50 ||
+    new Set(names.map((x) => x.toLowerCase())).size !== names.length
+  )
+    fail(1, 1, "missing");
   usage.forEach(([id, app, days], i) => {
-    const idx = apps.indexOf(app);
+    const idx = names.indexOf(app);
     if (idx < 0 || !staff.has(id)) fail(2, i + 2, "unknown");
     if (seats[idx].has(id)) fail(2, i + 2, "duplicate");
     if (!valid(days)) fail(2, i + 2, "value");
@@ -97,13 +103,14 @@ export function join(texts) {
   return {
     staff: staff.size,
     count: usage.length,
-    rows: apps.map((a, i) => [
+    rows: names.map((a, i) => [
       contracts.get(a).n,
       seats[i].size,
       [...seats[i].values()].filter((x) => x.reason).length,
       contracts.get(a).price,
+      ...(a === apps[i] ? [] : [a, defaultMask(a)]),
     ]),
-    details: apps.map((a, i) => ({
+    details: names.map((a, i) => ({
       sub: contracts.get(a).sub,
       entries: [...seats[i].values()].sort((a, b) => b.days - a.days),
     })),

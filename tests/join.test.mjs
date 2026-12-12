@@ -30,3 +30,9 @@ test("rechaza claves y cantidades inválidas", () => {
   s[1][1][1] = 1;
   assert.throws(() => run(s), /excess/);
 });
+test("cruza una suscripción adicional y respeta los días de inactividad", () => {
+  const data = samples(true);
+  data[1].push(["Zendesk", 10, 25.5]);
+  data[2].push(["E002", "Zendesk", 120]);
+  assert.deepEqual(run(data).rows.at(-1), [10, 1, 1, 25.5, "Zendesk", 0]);
+});

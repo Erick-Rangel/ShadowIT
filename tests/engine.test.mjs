@@ -30,3 +30,26 @@ test("presupuesto creciente", () => {
     last = best.n;
   }
 });
+import { totals, validate } from "../shared/engine.mjs";
+test("el gasto global incluye Zendesk y la capacidad solo cambia para perfiles vinculados", () => {
+  const rows = [...demo, [10, 9, 2, 25.5, "Zendesk", 0]];
+  assert.equal(totals(rows).monthly, 4440);
+  assert.equal(totals(rows).annual, 53280);
+  assert.equal(run({ rows }).best.n, 11);
+  rows[6][5] = 4;
+  const result = run({ rows });
+  assert.equal(result.best.n, 9);
+  assert.equal(result.next.cost, 25.5);
+  assert.equal(result.next.n, 11);
+  assert.equal(run({ rows, budget: 25.5 }).best.n, 11);
+  assert.ok(
+    result.curve.every((p, i) => i === 0 || p.cost >= result.curve[i - 1].cost),
+  );
+});
+test("inventario variable, precios y nombres seguros", () => {
+  assert.throws(() => validate([...demo, [5, 1, 0, 9, "JIRA", 1]]));
+  assert.throws(() => validate([[5, 1, 0, 9, "=1+2", 1]]));
+  assert.throws(() => validate([[5, 1, 0, 9.999, "A", 1]]));
+  assert.equal(run({ rows: [[10, 1, 0, 9, "Aplicación", 0]] }).best.n, 0);
+  assert.equal(run({ rows: [[10, 1, 0, 9, "Aplicación", 7]] }).best.n, 9);
+});

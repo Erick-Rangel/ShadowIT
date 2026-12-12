@@ -1,11 +1,11 @@
-import { apps } from "./engine.mjs";
+import { nameOf } from "./engine.mjs";
 // Las filas consolidadas no permiten deducir el motivo de la revisión.
 export function findings(rows, info) {
   return rows
     .flatMap(([, , pending, price], i) => {
       if (!pending) return [];
-      const base = { i, app: apps[i], price };
-      if (!info)
+      const base = { i, app: nameOf(rows[i], i), price };
+      if (!info?.details[i])
         return [
           {
             ...base,
