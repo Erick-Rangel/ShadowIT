@@ -8,7 +8,7 @@ La disponibilidad es contratadas menos asignadas. El escenario opcional suma las
 - Diseño usa Figma, Adobe, Slack y Notion.
 - Gestión usa Jira, Slack y Notion.
 
-Se enumeran combinaciones de hasta 50 incorporaciones con una persona de gestión como mínimo por cada cinco de desarrollo. Se calcula el costo de los faltantes por aplicación. Se maximiza el tamaño dentro del presupuesto y los mínimos, después se minimiza el gasto. En empates se priorizan desarrollo y luego diseño. La siguiente plaza puede implicar cambiar la mezcla de perfiles.
+Se calculan combinaciones de hasta 50 incorporaciones con una persona de gestión como mínimo por cada cinco de desarrollo. Se calcula el costo de los faltantes por aplicación. El objetivo es maximizar las incorporaciones respetando el presupuesto y los mínimos y luego reducir el gasto. En empates se priorizan desarrollo y luego diseño. La siguiente plaza puede implicar cambiar la mezcla de perfiles.
 
 ## Arquitectura
 
@@ -105,9 +105,11 @@ En Inventario puedes agregar, editar o quitar aplicaciones. El costo mensual sum
 
 En **Inventario → Agregar perfil**, escribe el nombre en uno o ambos idiomas (hasta 24 caracteres) y marca las aplicaciones necesarias. Por ejemplo, asigna Slack y Zendesk a Soporte técnico. En el comparador aumenta su mínimo en B para ver si caben las contrataciones. Cada persona consume una licencia por herramienta, compartiendo el inventario con los demás perfiles.
 
-Puedes crear hasta dos perfiles adicionales, editarlos con el lápiz o eliminarlos. Para ajustar las herramientas de los tres perfiles iniciales edita cada aplicación. Guarda la comparación antes de cambiar perfiles, ya que al modificarlos se reinicia B. Importar un nuevo inventario sustituye los perfiles personalizados.
+Puedes crear hasta 17 perfiles adicionales (20 en total), editarlos con el lápiz o eliminarlos. Para ajustar las herramientas de los tres perfiles iniciales edita cada aplicación. Guarda la comparación antes de cambiar perfiles, ya que al modificarlos se reinicia B. Importar un nuevo inventario sustituye los perfiles personalizados.
 
 En el CSV consolidado, las columnas desde la sexta indican con 1 o 0 qué perfiles necesitan la aplicación. Las tres primeras corresponden a desarrollo, diseño y gestión. Para las opcionales usa un nombre o dos separados por una barra vertical, por ejemplo `Soporte técnico | Technical support`. Se admiten los antiguos archivos de cinco columnas y el cruce de tres fuentes. Sin esas columnas, las seis aplicaciones originales conservan sus perfiles por defecto. Las nuevas cuentan inicialmente solo en el gasto. Edita la fila para asignar perfiles. Cambiar los conteos de asignaciones o pendientes invalida la evidencia individual de esa aplicación.
+
+El motor de programación dinámica agrupa los equipos parciales por tamaño y licencias disponibles que podrían necesitar los perfiles restantes. Reutiliza hasta ocho curvas recientes al mover el presupuesto. La caché temporal contiene solo valores numéricos y resultados, sin nombres. Con hasta cinco perfiles siempre se conserva el cálculo exacto. Con más perfiles, si una etapa supera 384 estados, se conservan hasta cuatro alternativas por tamaño y se indica **capacidad estimada** en la pantalla y en las exportaciones de resultados. El costo de cada plan se verifica en centavos y se respetan los mínimos, aunque puede existir una combinación mejor. Al superar cinco perfiles, el PDF dedica una página al desglose de A y B.
 
 El motor excluye perfiles sin herramientas asignadas para evitar incorporaciones ficticias a costo cero. Si una aplicación no tiene perfiles, sigue incluida en el gasto global. Se admiten hasta 50 incorporaciones y presupuestos adicionales de 0 a 1 000 USD mensuales. Los cálculos usan centavos. Si varias combinaciones de distinto tamaño cuestan lo mismo, la curva conserva la mayor.
 
@@ -121,3 +123,8 @@ Ejecuta `node tests/catalog-smoke.mjs` para probar el alta de Zendesk, el mapa, 
 - [Informe en inglés y USD](ejemplo-USD.pdf)
 
 Ambos usan datos ficticios con 10 licencias de Zendesk a 25.50 USD, nueve asignadas y dos por revisar. Gestión y Soporte técnico comparten Zendesk. En B se exige al menos una incorporación de Soporte técnico. El ejemplo en pesos usa una tasa ilustrativa de 20 MXN por USD.
+
+### Comprobaciones locales
+
+- Ejecuta `node scripts/benchmark.mjs` para medir 15 cálculos por inventario después del calentamiento y 1 000 cambios de presupuesto. Los tiempos corresponden al motor local y excluyen red y presentación.
+- Ejecuta `.\scripts\credits.ps1 -Profile nombre-del-perfil` desde PowerShell con AWS CLI para consultar el plan, el crédito restante y las actividades de tu cuenta. Usa solo consultas de lectura de AWS Free Tier. Las actividades dependen de la cuenta y tienen un [límite de recompensas conjunto](https://aws.amazon.com/free/free-tier-faqs/).

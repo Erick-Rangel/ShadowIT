@@ -21,8 +21,8 @@ export async function downloadReport({
     white = rgb(1, 1, 1),
     gray = rgb(0.3, 0.39, 0.43);
   const { rows } = args,
-    { best: a, curve, next } = solve(args),
-    b = solve(alt).best;
+    { best: a, curve, next, estimated } = solve(args),
+    { best: b, estimated: estimateB } = solve(alt);
   const sum = totals(rows),
     issues = findings(rows, info);
   let page;
@@ -142,6 +142,25 @@ export async function downloadReport({
       ...[a, b].map((p) => (p ? money(p.gross - p.cost) : "-")),
     ],
   ];
+  const details = roles.length > 5 ? compare.splice(4, roles.length) : [];
+  if (details.length)
+    compare.push([
+      t("Perfiles profesionales", "Job roles"),
+      t("Ver pág. 2", "See p. 2"),
+      "",
+    ]);
+  if (estimated || estimateB)
+    txt(
+      t(
+        "Capacidad estimada. Puede existir una combinación mejor.",
+        "Estimated capacity. A better mix may exist.",
+      ),
+      36,
+      187,
+      10,
+      regular,
+      teal,
+    );
   const height = 204 / compare.length;
   compare.forEach((r, i) => {
     if (i % 2 === 0) box(36, 217 + height * i, 523, height, pale);
@@ -207,8 +226,8 @@ export async function downloadReport({
       ? t("Para alcanzar ", "To reach ") +
           next.n +
           t(
-            " personas, el presupuesto mensual mínimo es ",
-            " people, the minimum monthly budget is ",
+            " personas, el presupuesto mensual propuesto es ",
+            " people, the proposed monthly budget is ",
           ) +
           money(next.cost) +
           "."
@@ -255,6 +274,25 @@ export async function downloadReport({
     regular,
     gray,
   );
+  if (details.length) {
+    start(t("Perfiles profesionales", "Job roles"));
+    [compare[0], ...details].forEach((row, i) => {
+      const y = 110 + 30 * i;
+      if (i % 2 === 0) box(36, y, 523, 30, pale);
+      row.forEach((v, k) =>
+        txt(
+          v,
+          [43, 395, 550][k],
+          y + 19,
+          11,
+          i ? regular : bold,
+          ink,
+          k ? 130 : 215,
+          !!k,
+        ),
+      );
+    });
+  }
   for (let offset = 0; offset < rows.length; offset += 21) {
     start(t("Inventario de la empresa", "Company inventory"));
     txt(

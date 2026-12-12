@@ -1,5 +1,6 @@
 import { useRef } from "react";
 import {
+  maxProfiles,
   validProfiles,
   apps,
   demo,
@@ -65,7 +66,9 @@ export default function ImportDialog({
               ],
             ].some((h) => h[i] === x),
         ) ||
-        ![5, 8, 9, 10].includes(parsed.data[0].length) ||
+        (parsed.data[0].length !== 5 &&
+          (parsed.data[0].length < 8 ||
+            parsed.data[0].length > 8 + maxProfiles)) ||
         (parsed.data[0].length >= 8 &&
           ![
             "Desarrollo,Diseño,Gestión",
@@ -192,8 +195,8 @@ export default function ImportDialog({
         <>
           <p>
             {t(
-              "Maximizamos las incorporaciones (hasta 50). A igual capacidad, elegimos la compra más barata y luego priorizamos desarrollo y diseño. Se requiere al menos una persona en gestión por cada cinco en desarrollo.",
-              "We maximize new hires (up to 50), then minimize purchases and prioritize development, then design. At least one manager is required per five developers.",
+              "Maximizamos las incorporaciones (hasta 50). A igual capacidad, elegimos la compra más barata y luego priorizamos desarrollo y diseño. Cuando hay demasiados cruces indicamos si la capacidad es estimada. Se requiere al menos una persona en gestión por cada cinco en desarrollo.",
+              "We maximize new hires (up to 50), then minimize purchases and prioritize development, then design. For complex overlaps, estimates are labeled. At least one manager is required per five developers.",
             )}
           </p>
           {roles.map((r, i) => (

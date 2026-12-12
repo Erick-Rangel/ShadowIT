@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { TrendingUp } from "lucide-react";
-// Cada salto corresponde al costo mínimo de una combinación factible.
+// Cada salto corresponde al costo de una combinación factible.
 export default function CapacityChart({
   curve,
   budget,

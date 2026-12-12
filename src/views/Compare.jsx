@@ -5,6 +5,7 @@ import { useVerification } from "../hooks/useVerification";
 import { save } from "../csv";
 import Controls from "../components/Controls";
 export default function Compare({
+  estimateA,
   t,
   roles,
   args,
@@ -19,7 +20,7 @@ export default function Compare({
 }) {
   const change = (field) => (value) =>
     setAlt((old) => ({ ...old, [field]: value }));
-  const { best: c, next } = solve(alt);
+  const { best: c, next, estimated } = solve(alt);
   const ok = useVerification(JSON.stringify(alt), c);
   const a = outcome(b),
     z = outcome(c);
@@ -62,12 +63,29 @@ export default function Compare({
           alt.min[i],
         ]),
         ...values,
+        ...(estimated || estimateA
+          ? [
+              [
+                t("Capacidad estimada", "Estimated capacity"),
+                yes(estimateA),
+                yes(estimated),
+              ],
+            ]
+          : []),
       ],
       "ShadowIT-AB",
     );
   }
   return (
     <>
+      {estimated && (
+        <p role="status" className="hint">
+          {t(
+            "B · Capacidad estimada. Puede existir una combinación mejor.",
+            "B · Estimated capacity. A better mix may exist.",
+          )}
+        </p>
+      )}
       <div className="layout comparison">
         <div className="panel results">
           <div className="spot">

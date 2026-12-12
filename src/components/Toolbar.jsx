@@ -4,6 +4,7 @@ import { nameOf, maskOf, demo } from "../../shared/engine.mjs";
 import { save } from "../csv.js";
 import { Database, Download, Upload } from "lucide-react";
 export default function Toolbar({
+  estimated,
   scenarios,
   report,
   t,
@@ -113,6 +114,9 @@ export default function Toolbar({
                           review ? t("Sí", "Yes") : t("No", "No"),
                         ],
                         ...roles.map((x, i) => [x, b.roles[i]]),
+                        ...(estimated
+                          ? [[t("Capacidad estimada", "Estimated capacity")]]
+                          : []),
                         ...(mx ? [["1 USD / MXN", rate]] : []),
                       ],
                       "ShadowIT",

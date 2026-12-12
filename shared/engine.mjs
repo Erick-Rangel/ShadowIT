@@ -1,3 +1,4 @@
+import { optimize, enumerate } from "./optimizer.mjs";
 export const apps = ["GitHub", "Jira", "Slack", "Figma", "Notion", "Adobe"];
 export const demo = [
   [50, 38, 2, 20],
@@ -24,7 +25,7 @@ export const priceOK = (x) =>
   x <= 100000 &&
   Math.abs(x * 100 - Math.round(x * 100)) < 1e-7;
 
-export const maxProfiles = 2;
+export const maxProfiles = 17;
 export function validProfiles(list) {
   if (!Array.isArray(list) || list.length > maxProfiles) return false;
   const used = new Set([
@@ -78,6 +79,8 @@ export function totals(rows) {
     licenses: rows.reduce((s, r) => s + r[0], 0),
   };
 }
+// El presupuesto solo elige un punto de la curva. La caché no contiene nombres.
+const cache = new Map();
 export function solve({ rows, budget, review, min }) {
   if (
     !(budget === 0 || priceOK(budget)) ||
@@ -95,58 +98,36 @@ export function solve({ rows, budget, review, min }) {
     prices = rows.map((r) => Math.round(100 * r[3]));
   const covered = masks.reduce((x, y) => x | y, 0);
 
-  // Agrupamos por perfiles compartidos. Cada grupo se cobra una vez, al fijar su último perfil.
-  const groups = Array.from(min, () => new Map());
-  masks.forEach((mask, i) => {
-    if (!mask) return;
-    const group = groups[Math.floor(Math.log2(mask))];
-    if (!group.has(mask)) group.set(mask, new Float64Array(51));
-    const costs = group.get(mask);
-    for (let n = free[i] + 1; n <= 50; n++)
-      costs[n] += (n - free[i]) * prices[i];
-  });
-  const tables = groups.map((g) =>
-    Array.from(g, ([mask, costs]) => ({ mask, costs })),
-  );
-  const plans = [],
-    counts = new Uint8Array(1 << min.length),
-    roles = min.slice();
-  // El recorrido descendente deshace empates en orden de perfil.
-  function visit(k, total, spent) {
-    const bit = 1 << k;
-    const lower = k === 2 ? Math.max(min[k], Math.ceil(roles[0] / 5)) : min[k];
-    for (let q = covered & bit ? 50 - total : 0; q >= lower; q--) {
-      roles[k] = q;
-      const n = total + q;
-      let cost = spent;
-      for (const { mask, costs } of tables[k])
-        cost += costs[counts[mask - bit] + q];
-      if (k + 1 < roles.length) {
-        for (let j = 0; j < bit; j++) counts[bit + j] = counts[j] + q;
-        visit(k + 1, n, cost);
-      } else if (!plans[n] || plans[n].cents > cost) {
-        plans[n] = { n, cents: cost, roles: roles.slice() };
-      }
-    }
+  const key = JSON.stringify([min, free, masks, prices]);
+  let result = cache.get(key);
+  if (!result) {
+    const { plans, estimated } =
+      optimize(min, masks, free, prices, covered) ??
+      enumerate(min, masks, free, prices, covered);
+    plans.forEach(({ n, cents, roles }) => {
+      const need = masks.map((m) =>
+        roles.reduce((sum, q, k) => sum + ((m >> k) & 1) * q, 0),
+      );
+      plans[n] = {
+        n,
+        cost: cents / 100,
+        gross: need.reduce((sum, q, i) => sum + q * prices[i], 0) / 100,
+        roles,
+        need,
+      };
+    });
+
+    // Eliminar equipos dominados por otro mayor con igual o menor costo.
+    const curve = [];
+    for (let i = plans.length - 1; i >= 0; i--)
+      if (plans[i] && (!curve.length || plans[i].cost < curve.at(-1).cost))
+        curve.push(plans[i]);
+    result = { curve: curve.reverse(), estimated };
+    if (cache.size >= 8) cache.delete(cache.keys().next().value);
+    cache.set(key, result);
   }
-  visit(0, 0, 0);
-  plans.forEach(({ n, cents, roles }) => {
-    const need = masks.map((m) =>
-      roles.reduce((sum, q, k) => sum + ((m >> k) & 1) * q, 0),
-    );
-    plans[n] = {
-      n,
-      cost: cents / 100,
-      gross: need.reduce((sum, q, i) => sum + q * prices[i], 0) / 100,
-      roles,
-      need,
-    };
-  });
-  // Si dos tamaños cuestan lo mismo, mostramos el mayor que permite esa compra.
-  const curve = plans
-    .filter(Boolean)
-    .filter((p, i, a) => p.cost !== a[i + 1]?.cost);
+  const { curve, estimated } = result;
   const best = curve.findLast((x) => x.cost <= budget) ?? null;
   const next = curve.find((x) => x.n > (best?.n ?? -1)) ?? null;
-  return { best, next, required: curve[0] ?? null, free, curve };
+  return { best, next, required: curve[0] ?? null, free, curve, estimated };
 }

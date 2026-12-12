@@ -56,3 +56,13 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* Mantener el presupuesto y los resultados visibles en listas largas. */
+.controls:has(.step:nth-of-type(11)) {
+  max-height: 680px;
+  overflow-y: auto;
+}
+.hero .counts:has(> div:nth-child(10)) {
+  max-height: 340px;
+  overflow-y: auto;
+}

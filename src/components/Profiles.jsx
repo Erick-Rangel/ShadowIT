@@ -69,8 +69,12 @@ export default function Profiles({ profiles, roles, rows, min, onChange, t }) {
       </div>
       <p>
         {t(
-          "Define las aplicaciones que necesita cada incorporación. Puedes agregar dos perfiles a los tres iniciales.",
-          "Choose the apps each new hire needs. You can add two roles to the three defaults.",
+          "Define las aplicaciones que necesita cada incorporación. Puedes agregar hasta " +
+            maxProfiles +
+            " perfiles a los tres iniciales.",
+          "Choose the apps each new hire needs. You can add up to " +
+            maxProfiles +
+            " roles to the three defaults.",
         )}
       </p>
       <div className="roleList">

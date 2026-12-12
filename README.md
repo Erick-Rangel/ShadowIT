@@ -12,7 +12,7 @@ ShadowIT cruza empleados, suscripciones y uso de software para detectar licencia
 
 1. Abre **Hallazgos**. El ejemplo identifica 11 licencias por revisar con un valor mensual de 219 USD. Selecciona una aplicación para rastrear los registros en el mapa.
 2. Abre **Comparador**. Con presupuesto adicional de 0 USD, la capacidad pasa de 11 a 14 personas si se autoriza recuperar todas las licencias pendientes.
-3. En **Inventario** agrega Zendesk u otra herramienta. Crea un perfil de Soporte técnico con Slack y Zendesk. Ajusta su mínimo en el comparador y revisa el gasto.
+3. En **Inventario** agrega Zendesk u otra herramienta. Crea un perfil de Soporte técnico con Slack y Zendesk. Prueba hasta 20 perfiles, ajusta sus mínimos en el comparador y revisa el gasto. La aplicación avisa cuando la capacidad es estimada.
 4. Explora la gráfica del simulador y pulsa **Informe PDF** para descargar la comparación y el inventario.
 5. Ajusta el presupuesto y los mínimos por perfil. Abre **Escenarios** y guarda la comparación. Puedes recuperarla en el mismo navegador durante 30 días.
 

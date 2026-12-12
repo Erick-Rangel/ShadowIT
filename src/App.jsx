@@ -56,7 +56,7 @@ export default function App() {
   const args = { rows, budget, review, min },
     key = JSON.stringify(args);
   const apps = rows.map(nameOf);
-  const { best: b, next, free, curve } = solve(args);
+  const { best: b, next, free, curve, estimated } = solve(args);
   const [draft, setDraft] = useState(null);
   const alt = draft?.key === key ? draft.alt : { ...args, review: !review };
   function setAlt(value) {
@@ -136,6 +136,7 @@ export default function App() {
       <Header {...{ t, tab, nav, labels, unit, setMX, en, setEn }} />
       <main className="wrap">
         <Toolbar
+          estimated={estimated}
           report={{ args, alt, unit, rate, t, money, roles, en, info }}
           scenarios={
             <Scenarios
@@ -164,6 +165,14 @@ export default function App() {
             setFx,
           }}
         />{" "}
+        {estimated && (
+          <p role="status" className="hint">
+            {t(
+              "A · Capacidad estimada por la cantidad de licencias compartidas. El plan respeta los mínimos y el presupuesto, pero podría existir una combinación mejor.",
+              "A · Estimated capacity due to overlapping licenses. Plans respect minimums and budget, but a better mix may exist.",
+            )}
+          </p>
+        )}
         {tab === 2 && (
           <ShadowMap
             {...{
@@ -188,6 +197,7 @@ export default function App() {
         )}
         {tab === 4 && (
           <Compare
+            estimateA={estimated}
             key={key}
             alt={alt}
             setAlt={setAlt}

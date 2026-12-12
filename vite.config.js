@@ -34,6 +34,7 @@ export default defineConfig({
             ),
           );
         }
+        copyFileSync("shared/optimizer.mjs", "dist/optimizer.mjs");
         copyFileSync("shared/engine.mjs", "dist/engine.mjs");
         writeFileSync(
           "dist/index.mjs",
