@@ -46,3 +46,25 @@ Abre http://127.0.0.1:4173 y ejecuta en otra terminal `node smoke.mjs` para prob
 
 Con AWS CLI, PowerShell y un perfil autorizado en Ohio, configura AWS_PROFILE en tu sesión y ejecuta `.\publish.ps1`. El script prueba, compila, despliega el entorno ShadowITDemo y actualiza la función con el paquete de la aplicación. La plantilla sola publica una página de comprobación. El servicio público puede generar cargos según el uso.
 
+
+## Mapa de licencias y cruce de datos
+
+Abre **Importar CSV → Cruzar tres archivos** y pulsa el nombre de cada fuente para descargar su ejemplo. Se incluyen 80 empleados ficticios, seis suscripciones y 265 asignaciones. Selecciona los tres archivos y pulsa **Cruzar archivos**. También puedes importar el ejemplo de un solo archivo desde **Consolidado**.
+
+| Archivo | Clave | Contenido |
+| --- | --- | --- |
+| Empleados | Empleado | Identificador anónimo alfanumérico y estado activo o baja |
+| Suscripciones | Aplicación | Cantidad contratada y precio mensual unitario en USD enteros |
+| Uso | Empleado y aplicación | Una fila por licencia asignada, incluso sin actividad, con días sin uso |
+
+Los tres CSV admiten hasta 2 MB cada uno. Usa las plantillas en español o inglés, sin filas vacías. Incluye el inventario completo de asignaciones para evitar sobreestimar la capacidad disponible. La aplicación rechaza duplicados, referencias desconocidas y asignaciones superiores a las contratadas. Se cuentan una sola vez las licencias por revisar, aunque coincidan una baja y 90 días o más de inactividad. No se revocan accesos.
+
+El mapa muestra las necesidades del equipo propuesto y el origen de las asignaciones actuales. Selecciona una aplicación para destacar sus conexiones y consultar las filas de empleados, suscripciones y uso. La animación se puede pausar y respeta la preferencia del dispositivo de reducir movimiento. Los registros individuales se procesan en el navegador. La importación consolidada no incluye ese detalle.
+
+## Moneda e idioma
+
+La divisa de entrada y cálculo es USD. Al elegir MXN, la pantalla y los informes convierten los importes mediante una tasa manual de pesos por dólar. El valor inicial de 18 es ilustrativo y no es una cotización de mercado. Para reimportar un inventario exportado elige USD antes de descargarlo. La moneda, la tasa y el idioma se guardan en el navegador. Al recargar se restablecen los datos de prueba.
+
+## Pruebas de integración
+
+Ejecuta `node map-smoke.mjs` con el servidor local activo o indica la URL como argumento. La prueba usa Edge, cambia una suscripción, comprueba el nuevo plan y verifica los importes en pesos en la interfaz en inglés.
