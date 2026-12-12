@@ -14,10 +14,11 @@ try {
   assert.match(await p.locator(".num").innerText(), /11/);
   await p.locator(".hint button").click();
   assert.match(await p.locator(".num").innerText(), /12/);
-  await p.locator("select").selectOption("en");
+  await p.locator("select").last().selectOption("en");
   await p.getByText("Capacity simulator").waitFor();
   await p.locator(".toggle input").check();
   await p.locator(".actions button").first().click();
+  await p.getByText("Consolidated", { exact: true }).click();
   const download = p.waitForEvent("download");
   await p.locator("dialog .btn").first().click();
   await p

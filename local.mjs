@@ -12,4 +12,4 @@ http
     res.writeHead(r.statusCode, r.headers);
     res.end(r.body);
   })
-  .listen(4173, "127.0.0.1");
+  .listen(Number(process.env.PORT) || 4173, "127.0.0.1");

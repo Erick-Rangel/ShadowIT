@@ -1,3 +1,5 @@
+import { ShadowMap, ImportGroup } from "./map.jsx";
+import { sampleJoin } from "./join.mjs";
 import React, { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -100,7 +102,22 @@ function App() {
   const dialog = useRef(),
     file = useRef();
   const t = (a, b) => (en ? b : a);
-  const money = (n) => "$" + n.toLocaleString("en-US");
+
+  const [info, J] = useState(sampleJoin),
+    [group, G] = useState(true),
+    [mx, setMX] = useState(localStorage.currency === "MXN"),
+    [fx, F] = useState(localStorage.fx || "18");
+  const rate = Number(fx) > 0 && Number(fx) <= 1000 ? Number(fx) : 18;
+  const unit = mx ? "MXN" : "USD";
+  useEffect(() => {
+    localStorage.currency = unit;
+    localStorage.fx = String(rate);
+  }, [unit, rate]);
+  // Los importes se convierten solo para mostrar y exportar. El optimizador conserva USD.
+  const convert = (n) => (mx ? Number((n * rate).toFixed(2)) : n);
+  const money = (n) =>
+    "$" + convert(n).toLocaleString("en-US", { maximumFractionDigits: 2 });
+
   const roles = [
     t("Desarrollo", "Development"),
     t("Diseño", "Design"),
@@ -113,7 +130,12 @@ function App() {
     t("Por revisar", "To review"),
     t("Precio mensual (USD)", "Monthly price (USD)"),
   ];
-  const labels = [t("Simulador", "Simulator"), t("Inventario", "Inventory")];
+  const shownCols = cols.map((c) => c.replace("USD", unit));
+  const labels = [
+    t("Simulador", "Simulator"),
+    t("Inventario", "Inventory"),
+    t("Mapa de licencias", "License map"),
+  ];
   const args = { rows, budget, review, min },
     key = JSON.stringify(args);
   const { best: b, next, free } = solve(args);
@@ -125,7 +147,7 @@ function App() {
     t("Necesarias", "Required"),
     t("Reutilizar", "Reuse"),
     t("Comprar", "Buy"),
-    t("Costo mensual (USD)", "Monthly cost (USD)"),
+    t("Costo mensual (USD)", "Monthly cost (USD)").replace("USD", unit),
   ];
   const data = apps.map((a, i) => [
     a,
@@ -216,6 +238,7 @@ function App() {
         return r.slice(1).map(Number);
       });
       solve({ ...args, rows: input });
+      J(null);
       D(input);
       reset();
       dialog.current.close();
@@ -255,6 +278,14 @@ function App() {
             ))}
           </nav>
           <div className="right">
+            <select
+              aria-label={t("Moneda", "Currency")}
+              value={unit}
+              onChange={(e) => setMX(e.target.value === "MXN")}
+            >
+              <option>USD</option>
+              <option>MXN</option>
+            </select>
             <Globe size={16} />
             <select
               aria-label={t("Idioma", "Language")}
@@ -275,12 +306,14 @@ function App() {
               {rows === demo
                 ? t("Datos de prueba", "Sample data")
                 : t("Datos importados", "Imported data")}{" "}
-              · USD
+              · {unit}
             </small>
             <h1>
-              {tab
-                ? t("Inventario de licencias", "License inventory")
-                : t("Simulador de capacidad", "Capacity simulator")}
+              {tab === 2
+                ? labels[2]
+                : tab
+                  ? t("Inventario de licencias", "License inventory")
+                  : t("Simulador de capacidad", "Capacity simulator")}
             </h1>
           </div>
           <div className="actions">
@@ -290,42 +323,82 @@ function App() {
             </button>
             <button
               className="btn dark"
-              disabled={!tab && !b}
+              disabled={tab !== 1 && !b}
               onClick={() =>
-                tab
+                tab === 1
                   ? save(
-                      [cols, ...rows.map((r, i) => [apps[i], ...r])],
+                      [
+                        shownCols,
+                        ...rows.map((r, i) => [
+                          apps[i],
+                          ...r.slice(0, 3),
+                          convert(r[3]),
+                        ]),
+                      ],
                       "ShadowIT",
                     )
                   : save(
                       [
                         plan,
-                        ...data,
+                        ...data.map((r) => [
+                          ...r.slice(0, -1),
+                          convert(r.at(-1)),
+                        ]),
                         [],
                         [
                           t(
                             "Presupuesto mensual (USD)",
                             "Monthly budget (USD)",
-                          ),
-                          budget,
+                          ).replace("USD", unit),
+                          convert(budget),
                         ],
                         [
                           t("Incluir pendientes", "Include pending"),
                           review ? t("Sí", "Yes") : t("No", "No"),
                         ],
                         ...roles.map((x, i) => [x, b.roles[i]]),
+                        ...(mx ? [["1 USD / MXN", rate]] : []),
                       ],
                       "ShadowIT",
                     )
               }
             >
               <Download />
-              {tab
+              {tab === 1
                 ? t("Exportar CSV", "Export CSV")
                 : t("Descargar plan", "Download plan")}
             </button>
           </div>
         </div>
+        {mx && (
+          <div className="fx">
+            <label>
+              1 USD ={" "}
+              <input
+                aria-label={t("Tipo de cambio", "Exchange rate")}
+                type="number"
+                min="0.0001"
+                step="0.0001"
+                max="1000"
+                value={fx}
+                onChange={(e) => F(e.target.value)}
+                onBlur={() => F(String(rate))}
+              />{" "}
+              MXN
+            </label>
+            <span>
+              {t(
+                "Tipo de cambio manual. Ejemplo inicial de 18 MXN, sin cotización en vivo.",
+                "Manual exchange rate. Initial example of 18 MXN, no live quotes.",
+              )}
+            </span>
+          </div>
+        )}
+        {tab === 2 && (
+          <ShadowMap
+            {...{ t, rows, info, roles, b, free, money, review, R, nav }}
+          />
+        )}
         {!tab && (
           <>
             <div className="layout">
@@ -388,7 +461,7 @@ function App() {
                 />
                 <div className="line muted">
                   <span>$0</span>
-                  <span>$1,000</span>
+                  <span>{money(1000)}</span>
                 </div>
                 <div className="line">
                   <strong>{t("Mínimo por perfil", "Minimum by role")}</strong>
@@ -473,68 +546,70 @@ function App() {
             </section>
           </>
         )}
-        <section className="panel table">
-          <div className="line">
-            <h2>
-              {tab
-                ? t("Licencias por aplicación", "Licenses by application")
-                : t("Plan de asignación", "Allocation plan")}
-            </h2>
-            <button onClick={() => popup("info")}>
-              {t("Ver reglas", "View rules")}
-              <Info size={15} />
-            </button>
-          </div>
-          {tab === 1 && (
-            <p>
-              {t(
-                "Las licencias por revisar están asignadas. Solo se liberan en la simulación si activas su recuperación.",
-                "Pending seats are assigned. The simulation only frees them if you enable recovery.",
-              )}
-            </p>
-          )}
-          {!tab && !b ? (
-            <p>
-              {t(
-                "Sin plan viable. Ajusta las condiciones.",
-                "No feasible plan. Adjust constraints.",
-              )}
-            </p>
-          ) : (
-            <div className="scroll">
-              <table>
-                <thead>
-                  <tr>
-                    {(tab ? cols : plan).map((x) => (
-                      <th key={x}>{x}</th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {apps.map((a, i) => (
-                    <tr key={a}>
-                      <td>
-                        <i className={"logo c" + i}>{a[0]}</i>
-                        {a}
-                      </td>
-                      {(tab ? rows[i] : data[i].slice(1)).map((n, j) => (
-                        <td key={j}>
-                          {j === (tab ? 3 : 4) ? (
-                            money(n)
-                          ) : !tab && j === 2 ? (
-                            <span className="green">{n}</span>
-                          ) : (
-                            n
-                          )}
-                        </td>
+        {tab !== 2 && (
+          <section className="panel table">
+            <div className="line">
+              <h2>
+                {tab
+                  ? t("Licencias por aplicación", "Licenses by application")
+                  : t("Plan de asignación", "Allocation plan")}
+              </h2>
+              <button onClick={() => popup("info")}>
+                {t("Ver reglas", "View rules")}
+                <Info size={15} />
+              </button>
+            </div>
+            {tab === 1 && (
+              <p>
+                {t(
+                  "Las licencias por revisar están asignadas. Solo se liberan en la simulación si activas su recuperación.",
+                  "Pending seats are assigned. The simulation only frees them if you enable recovery.",
+                )}
+              </p>
+            )}
+            {!tab && !b ? (
+              <p>
+                {t(
+                  "Sin plan viable. Ajusta las condiciones.",
+                  "No feasible plan. Adjust constraints.",
+                )}
+              </p>
+            ) : (
+              <div className="scroll">
+                <table>
+                  <thead>
+                    <tr>
+                      {(tab ? shownCols : plan).map((x) => (
+                        <th key={x}>{x}</th>
                       ))}
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </section>
+                  </thead>
+                  <tbody>
+                    {apps.map((a, i) => (
+                      <tr key={a}>
+                        <td>
+                          <i className={"logo c" + i}>{a[0]}</i>
+                          {a}
+                        </td>
+                        {(tab ? rows[i] : data[i].slice(1)).map((n, j) => (
+                          <td key={j}>
+                            {j === (tab ? 3 : 4) ? (
+                              money(n)
+                            ) : !tab && j === 2 ? (
+                              <span className="green">{n}</span>
+                            ) : (
+                              n
+                            )}
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+        )}
         <footer>
           <span>
             {ok ? <Check size={15} /> : null}
@@ -553,6 +628,7 @@ function App() {
           <button
             onClick={() => {
               D(demo);
+              J(sampleJoin);
               reset();
             }}
           >
@@ -574,12 +650,33 @@ function App() {
             <X />
           </button>
         </div>
-        {modal === "csv" ? (
+        {modal === "csv" && (
+          <div className="tabs">
+            <button aria-pressed={group} onClick={() => G(true)}>
+              {t("Cruzar tres archivos", "Match three files")}
+            </button>
+            <button aria-pressed={!group} onClick={() => G(false)}>
+              {t("Consolidado", "Consolidated")}
+            </button>
+          </div>
+        )}
+        {modal === "csv" && group ? (
+          <ImportGroup
+            {...{ t, en, save }}
+            finish={(result) => {
+              D(result.rows);
+              J(result);
+              reset();
+              dialog.current.close();
+              nav(2);
+            }}
+          />
+        ) : modal === "csv" ? (
           <>
             <p>
               {t(
-                "Usa solo datos de prueba. Conserva los encabezados y las seis aplicaciones de la plantilla. Usa números enteros y precios mensuales positivos en USD.",
-                "Use test data only. Keep the headers and six apps in the template. Use whole numbers and positive monthly prices in USD.",
+                "Importación en USD únicamente. Usa solo datos de prueba. Conserva los encabezados y las seis aplicaciones de la plantilla. Usa números enteros y precios mensuales positivos en USD.",
+                "USD imports only. Use test data only. Keep the headers and six apps in the template. Use whole numbers and positive monthly prices in USD.",
               )}
             </p>
             <p>
@@ -650,3 +747,4 @@ function App() {
   );
 }
 createRoot(document.getElementById("root")).render(<App />);
+
