@@ -45,16 +45,26 @@ try {
   await p.locator("tbody tr").filter({ hasText: "Zendesk" }).waitFor();
   assert.match(await p.locator(".business").innerText(), /4,440/);
   await p.screenshot({ path: "catalog.png" });
-  await pdf("USD");
+
+  await p.getByText("Agregar perfil").click();
+  const role = p.locator(".roleEditor");
+  await role.locator("[name=es]").fill("Soporte técnico");
+  await role.locator("[name=en]").fill("Technical support");
+  for (const app of ["Slack", "Zendesk"]) await role.getByLabel(app).check();
+  await role.getByText("Guardar perfil").click();
+  await nav(4);
+  await p.getByLabel("+ Soporte técnico", { exact: true }).click();
+  await p.locator("select").first().selectOption("MXN");
+  await p.locator(".fx input").fill("20");
+  await pdf("MXN");
+  await p.locator("select").first().selectOption("USD");
   await nav(2);
   await p.locator(".sources button").last().click();
   assert.match(await p.locator(".inspect").innerText(), /Zendesk/);
   await nav(3);
   assert.match(await p.locator(".spot strong").innerText(), /270/);
-  await p.locator("select").first().selectOption("MXN");
-  await p.locator(".fx input").fill("20");
   await p.locator("select").last().selectOption("en");
-  await pdf("MXN");
+  await pdf("USD");
   await p.locator(".library").click();
   await p.locator("#scenarioName").fill("Zendesk QA");
   await p.locator(".libraryBox form button").click();
@@ -63,6 +73,10 @@ try {
   await p.locator(".library").click();
   await p.locator(".saved button").first().click();
   await p.locator(".results").waitFor();
+  assert.match(
+    await p.locator(".step").last().innerText(),
+    /Technical support\s*1/,
+  );
   await nav(1);
   assert.match(await p.locator("tbody").innerText(), /Zendesk/);
   await p.locator(".library").click();

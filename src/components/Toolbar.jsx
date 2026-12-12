@@ -19,6 +19,7 @@ export default function Toolbar({
   data,
   budget,
   review,
+  profiles,
   roles,
   mx,
   rate,
@@ -76,7 +77,11 @@ export default function Toolbar({
                 tab === 1
                   ? save(
                       [
-                        [...shownCols, ...roles],
+                        [
+                          ...shownCols,
+                          ...roles.slice(0, 3),
+                          ...profiles.map((pair) => pair.join(" | ")),
+                        ],
                         ...rows.map((r, i) => [
                           nameOf(r, i),
                           ...r.slice(0, 3),

@@ -17,7 +17,7 @@ export function ShadowMap({
 }) {
   const apps = rows.map(nameOf);
   const links = rows.map((r, i) =>
-    [0, 1, 2].filter((k) => maskOf(r, i) & (1 << k)),
+    roles.map((_, k) => k).filter((k) => maskOf(r, i) & (1 << k)),
   );
   const [idx, setIndex] = useState(Math.min(selected, rows.length - 1)),
     [paused, setPaused] = useState(
@@ -45,7 +45,9 @@ export function ShadowMap({
           </div>
           <div
             className="canvas"
-            style={{ height: Math.max(360, rows.length * 52) }}
+            style={{
+              height: Math.max(360, roles.length * 86, rows.length * 52),
+            }}
           >
             <svg
               viewBox="0 0 300 360"
@@ -55,7 +57,7 @@ export function ShadowMap({
               {links.flatMap((rs, i) =>
                 rs.map((r) => {
                   const y = ((i + 0.5) * 360) / rows.length,
-                    z = 60 + r * 120;
+                    z = ((r + 0.5) * 360) / roles.length;
                   const path =
                     "M0 " + y + " C130 " + y + " 170 " + z + " 300 " + z;
                   return (

@@ -4,7 +4,16 @@ import { requestScenario } from "../scenario-api";
 import { demo } from "../../shared/engine.mjs";
 import "../styles/scenarios.css";
 const config = ({ min, budget, review }) => ({ min, budget, review });
-export default function Scenarios({ args, alt, unit, rate, t, en, restore }) {
+export default function Scenarios({
+  profiles,
+  args,
+  alt,
+  unit,
+  rate,
+  t,
+  en,
+  restore,
+}) {
   const ref = useRef();
   const [name, setName] = useState(""),
     [items, setItems] = useState([]),
@@ -26,6 +35,7 @@ export default function Scenarios({ args, alt, unit, rate, t, en, restore }) {
       if (action === "save") {
         await requestScenario(action, {
           name: name.trim(),
+          profiles,
           sample: args.rows === demo,
           rows: args.rows,
           current: config(args),

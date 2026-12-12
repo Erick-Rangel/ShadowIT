@@ -8,7 +8,7 @@ export const demo = [
   [12, 9, 2, 55],
 ];
 
-// Los tres bits indican desarrollo, diseño y gestión. Cero solo suma al gasto general.
+// Los tres primeros bits indican desarrollo, diseño y gestión. Cero solo suma al gasto general.
 const defaults = [1, 5, 7, 2, 7, 2];
 export const nameOf = (row, i) => row[4] ?? apps[i];
 export const maskOf = (row, i) => row[5] ?? defaults[i];
@@ -23,7 +23,32 @@ export const priceOK = (x) =>
   x > 0 &&
   x <= 100000 &&
   Math.abs(x * 100 - Math.round(x * 100)) < 1e-7;
-export function validate(rows) {
+
+export const maxProfiles = 2;
+export function validProfiles(list) {
+  if (!Array.isArray(list) || list.length > maxProfiles) return false;
+  const used = new Set([
+    "desarrollo",
+    "diseño",
+    "gestión",
+    "development",
+    "design",
+    "management",
+  ]);
+  for (const pair of list) {
+    if (
+      !Array.isArray(pair) ||
+      pair.length !== 2 ||
+      pair.some(
+        (n) => !validName(n) || n.length > 24 || used.has(n.toLowerCase()),
+      )
+    )
+      return false;
+    pair.forEach((n) => used.add(n.toLowerCase()));
+  }
+  return true;
+}
+export function validate(rows, count = 3 + maxProfiles) {
   if (
     !Array.isArray(rows) ||
     !rows.length ||
@@ -34,7 +59,7 @@ export function validate(rows) {
         !(r.length === 6 || (r.length === 4 && i < 6)) ||
         !validName(nameOf(r, i)) ||
         !valid(maskOf(r, i)) ||
-        maskOf(r, i) > 7 ||
+        maskOf(r, i) >= 2 ** count ||
         r.slice(0, 3).some((x) => !valid(x) || x > 100000) ||
         r[0] < r[1] ||
         r[1] < r[2] ||
@@ -54,57 +79,69 @@ export function totals(rows) {
   };
 }
 export function solve({ rows, budget, review, min }) {
-  validate(rows);
   if (
     !(budget === 0 || priceOK(budget)) ||
     budget > 10000 ||
     typeof review !== "boolean" ||
     !Array.isArray(min) ||
-    min.length !== 3 ||
+    min.length < 3 ||
+    min.length > 3 + maxProfiles ||
     min.some((x) => !valid(x) || x > 50)
   )
     throw Error("invalid");
+  validate(rows, min.length);
   const free = rows.map(([n, a, r]) => n - a + (review ? r : 0)),
     masks = rows.map(maskOf),
     prices = rows.map((r) => Math.round(100 * r[3]));
   const covered = masks.reduce((x, y) => x | y, 0);
-  const plans = [];
-  // Una sola enumeración obtiene el costo mínimo por tamaño, en centavos.
-  for (let d = min[0]; d <= 50; d++)
-    for (let s = min[1]; s + d <= 50; s++)
-      for (let p = Math.max(min[2], Math.ceil(d / 5)); d + s + p <= 50; p++) {
-        if (
-          (d && !(covered & 1)) ||
-          (s && !(covered & 2)) ||
-          (p && !(covered & 4))
-        )
-          continue;
-        const n = d + s + p,
-          counts = [0, d, s, d + s, p, d + p, s + p, n];
-        let cost = 0,
-          gross = 0;
-        for (let i = 0; i < masks.length; i++) {
-          const q = counts[masks[i]];
-          cost += Math.max(0, q - free[i]) * prices[i];
-          gross += q * prices[i];
-        }
-        cost /= 100;
-        gross /= 100;
-        const old = plans[n];
-        if (
-          !old ||
-          cost < old.cost ||
-          (cost === old.cost &&
-            (d > old.roles[0] || (d === old.roles[0] && s > old.roles[1])))
-        )
-          plans[n] = {
-            n,
-            cost,
-            gross,
-            roles: [d, s, p],
-            need: masks.map((m) => counts[m]),
-          };
+
+  // Agrupamos por perfiles compartidos. Cada grupo se cobra una vez, al fijar su último perfil.
+  const groups = Array.from(min, () => new Map());
+  masks.forEach((mask, i) => {
+    if (!mask) return;
+    const group = groups[Math.floor(Math.log2(mask))];
+    if (!group.has(mask)) group.set(mask, new Float64Array(51));
+    const costs = group.get(mask);
+    for (let n = free[i] + 1; n <= 50; n++)
+      costs[n] += (n - free[i]) * prices[i];
+  });
+  const tables = groups.map((g) =>
+    Array.from(g, ([mask, costs]) => ({ mask, costs })),
+  );
+  const plans = [],
+    counts = new Uint8Array(1 << min.length),
+    roles = min.slice();
+  // El recorrido descendente deshace empates en orden de perfil.
+  function visit(k, total, spent) {
+    const bit = 1 << k;
+    const lower = k === 2 ? Math.max(min[k], Math.ceil(roles[0] / 5)) : min[k];
+    for (let q = covered & bit ? 50 - total : 0; q >= lower; q--) {
+      roles[k] = q;
+      const n = total + q;
+      let cost = spent;
+      for (const { mask, costs } of tables[k])
+        cost += costs[counts[mask - bit] + q];
+      if (k + 1 < roles.length) {
+        for (let j = 0; j < bit; j++) counts[bit + j] = counts[j] + q;
+        visit(k + 1, n, cost);
+      } else if (!plans[n] || plans[n].cents > cost) {
+        plans[n] = { n, cents: cost, roles: roles.slice() };
       }
+    }
+  }
+  visit(0, 0, 0);
+  plans.forEach(({ n, cents, roles }) => {
+    const need = masks.map((m) =>
+      roles.reduce((sum, q, k) => sum + ((m >> k) & 1) * q, 0),
+    );
+    plans[n] = {
+      n,
+      cost: cents / 100,
+      gross: need.reduce((sum, q, i) => sum + q * prices[i], 0) / 100,
+      roles,
+      need,
+    };
+  });
   // Si dos tamaños cuestan lo mismo, mostramos el mayor que permite esa compra.
   const curve = plans
     .filter(Boolean)

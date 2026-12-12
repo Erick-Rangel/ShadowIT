@@ -119,15 +119,20 @@ export async function downloadReport({
       ...[args, alt].map((c) => (c.review ? t("Sí", "Yes") : t("No", "No"))),
     ],
     [
-      t("Mínimos por perfil", "Role minimums"),
-      args.min.join(" / "),
-      alt.min.join(" / "),
-    ],
-    [
       t("Personas adicionales", "Additional hires"),
       ...[a, b].map((p) => p?.n ?? t("Sin solución", "Infeasible")),
     ],
-    [roles.join(" / "), ...[a, b].map((p) => p?.roles.join(" / ") ?? "-")],
+    ...roles.map((name, i) => [
+      name,
+      ...[a, b].map(
+        (p, k) =>
+          (p?.roles[i] ?? "-") +
+          " (" +
+          t("mín. ", "min. ") +
+          [args, alt][k].min[i] +
+          ")",
+      ),
+    ]),
     [
       t("Compra mensual necesaria", "Monthly purchase required"),
       ...[a, b].map((p) => (p ? money(p.cost) : "-")),
@@ -137,15 +142,16 @@ export async function downloadReport({
       ...[a, b].map((p) => (p ? money(p.gross - p.cost) : "-")),
     ],
   ];
+  const height = 204 / compare.length;
   compare.forEach((r, i) => {
-    if (i % 2 === 0) box(36, 217 + 25 * i, 523, 25, pale);
+    if (i % 2 === 0) box(36, 217 + height * i, 523, height, pale);
     r.forEach((v, k) =>
       txt(
         v,
         [43, 395, 550][k],
-        234 + 25 * i,
+        221 + height * (i + 0.5),
         11,
-        !i || i === 4 ? bold : regular,
+        !i || i === 3 ? bold : regular,
         ink,
         k ? 130 : 215,
         !!k,

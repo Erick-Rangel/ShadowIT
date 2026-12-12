@@ -48,7 +48,7 @@ El mapa muestra las necesidades del equipo propuesto y el origen de las asignaci
 
 ## Moneda e idioma
 
-La divisa de entrada y cálculo es USD. Al elegir MXN, la pantalla y los informes convierten los importes mediante una tasa manual de pesos por dólar. El valor inicial de 18 es ilustrativo y no es una cotización de mercado. Para reimportar un inventario exportado elige USD antes de descargarlo. La moneda, la tasa y el idioma se guardan en el navegador. Al recargar se restablecen los datos de prueba.
+La divisa de entrada y cálculo es USD. Al elegir MXN, la pantalla y los informes convierten los importes mediante una tasa manual de pesos por dólar. El valor inicial de 18 es ilustrativo y no es una cotización de mercado. Para reimportar un inventario exportado elige USD antes de descargarlo. La vista inicia en USD en ambos idiomas. Cambiar el idioma respeta la moneda seleccionada. El navegador conserva la tasa y el idioma. Al recargar se restablecen los datos de prueba.
 
 ## Pruebas de integración
 
@@ -82,10 +82,10 @@ Ejecuta `node tests/analysis-smoke.mjs` para probar ambas vistas con el servidor
 
 ## Guardar, recuperar y eliminar
 
-En **Escenarios**, elige un nombre ficticio y guarda. Abre de nuevo el panel después de recargar para recuperar la comparación. El idioma sigue el navegador y la comparación recupera su divisa y tasa. Para borrar una comparación pulsa la papelera y confirma.
+En **Escenarios**, elige un nombre ficticio y guarda. Abre de nuevo el panel después de recargar para recuperar la comparación. Al abrir la comparación se conservan el idioma, la divisa y la tasa de la vista actual. Para borrar una comparación pulsa la papelera y confirma.
 
 - La API asocia cada escenario a una clave aleatoria del navegador. No hay cuentas ni sincronización entre dispositivos. Borrar los datos del sitio elimina el acceso. Cualquiera con acceso a ese perfil del navegador podría abrir los escenarios. No uses datos reales.
-- DynamoDB guarda el nombre, las restricciones, la tasa y las fechas. S3 almacena las filas agregadas de inventario con los nombres de las aplicaciones y sus perfiles requeridos en un objeto privado. Los CSV y los identificadores individuales nunca se incluyen. Para recuperar el detalle de empleados de una importación debes volver a cargar los CSV.
+- DynamoDB guarda el nombre, los nombres de perfiles personalizados, las restricciones, la tasa y las fechas. S3 almacena las filas agregadas de inventario con los nombres de las aplicaciones y sus perfiles requeridos en un objeto privado. Los CSV y los identificadores individuales nunca se incluyen. Para recuperar el detalle de empleados de una importación debes volver a cargar los CSV.
 - La aplicación limita cada navegador a 10 comparaciones vigentes y deja de mostrarlas a los 30 días. El ciclo de vida de S3 y el TTL de DynamoDB se encargan de la limpieza física posterior. El plazo de eliminación física no es instantáneo.
 - En local el almacenamiento es temporal en memoria. Prueba el recorrido con `node tests/scenarios-smoke.mjs`. En AWS se usa el SDK v3 del entorno de Lambda.
 
@@ -101,7 +101,13 @@ Al retirar el proyecto definitivamente, CloudFormation conserva el bucket y la t
 
 En Inventario puedes agregar, editar o quitar aplicaciones. El costo mensual suma las cantidades contratadas multiplicadas por el precio unitario. La proyección anual supone precios y cantidades constantes. La entrada usa USD, incluso al visualizar pesos. Guarda un escenario si quieres conservar tus cambios.
 
-En el CSV consolidado, las tres últimas columnas indican con 1 o 0 qué perfiles necesitan la aplicación. Se admiten los antiguos archivos de cinco columnas y el cruce de tres fuentes. Sin esas columnas, las seis aplicaciones originales conservan sus perfiles por defecto. Las nuevas cuentan inicialmente solo en el gasto. Edita la fila para asignar perfiles. Cambiar los conteos de asignaciones o pendientes invalida la evidencia individual de esa aplicación.
+### Perfiles profesionales
+
+En **Inventario → Agregar perfil**, escribe el nombre en uno o ambos idiomas (hasta 24 caracteres) y marca las aplicaciones necesarias. Por ejemplo, asigna Slack y Zendesk a Soporte técnico. En el comparador aumenta su mínimo en B para ver si caben las contrataciones. Cada persona consume una licencia por herramienta, compartiendo el inventario con los demás perfiles.
+
+Puedes crear hasta dos perfiles adicionales, editarlos con el lápiz o eliminarlos. Para ajustar las herramientas de los tres perfiles iniciales edita cada aplicación. Guarda la comparación antes de cambiar perfiles, ya que al modificarlos se reinicia B. Importar un nuevo inventario sustituye los perfiles personalizados.
+
+En el CSV consolidado, las columnas desde la sexta indican con 1 o 0 qué perfiles necesitan la aplicación. Las tres primeras corresponden a desarrollo, diseño y gestión. Para las opcionales usa un nombre o dos separados por una barra vertical, por ejemplo `Soporte técnico | Technical support`. Se admiten los antiguos archivos de cinco columnas y el cruce de tres fuentes. Sin esas columnas, las seis aplicaciones originales conservan sus perfiles por defecto. Las nuevas cuentan inicialmente solo en el gasto. Edita la fila para asignar perfiles. Cambiar los conteos de asignaciones o pendientes invalida la evidencia individual de esa aplicación.
 
 El motor excluye perfiles sin herramientas asignadas para evitar incorporaciones ficticias a costo cero. Si una aplicación no tiene perfiles, sigue incluida en el gasto global. Se admiten hasta 50 incorporaciones y presupuestos adicionales de 0 a 1 000 USD mensuales. Los cálculos usan centavos. Si varias combinaciones de distinto tamaño cuestan lo mismo, la curva conserva la mayor.
 
@@ -111,7 +117,7 @@ Ejecuta `node tests/catalog-smoke.mjs` para probar el alta de Zendesk, el mapa, 
 
 ### Ejemplos de informes
 
-- [Informe en español y USD](ejemplo-USD.pdf)
-- [Informe en inglés y MXN](ejemplo-MXN.pdf)
+- [Informe en español y MXN](ejemplo-MXN.pdf)
+- [Informe en inglés y USD](ejemplo-USD.pdf)
 
-Ambos usan datos ficticios con 10 licencias de Zendesk a 25.50 USD, nueve asignadas y dos por revisar. La aplicación se requiere para gestión. El ejemplo en pesos usa una tasa ilustrativa de 20 MXN por USD.
+Ambos usan datos ficticios con 10 licencias de Zendesk a 25.50 USD, nueve asignadas y dos por revisar. Gestión y Soporte técnico comparten Zendesk. En B se exige al menos una incorporación de Soporte técnico. El ejemplo en pesos usa una tasa ilustrativa de 20 MXN por USD.

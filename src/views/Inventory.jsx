@@ -1,8 +1,10 @@
+import Profiles from "../components/Profiles";
 import Catalog from "../components/Catalog";
 import { useRef } from "react";
 import { nameOf, maskOf } from "../../shared/engine.mjs";
 import { Info } from "lucide-react";
 export default function Inventory({
+  profileProps,
   t,
   tab,
   popup,
@@ -26,6 +28,7 @@ export default function Inventory({
           {...{ rows, roles, setRows, setInfo, setSelected, editor, money, t }}
         />
       )}
+      {!!tab && <Profiles {...profileProps} {...{ roles, rows, t }} />}
       <section className="panel table">
         <div className="line">
           <h2>

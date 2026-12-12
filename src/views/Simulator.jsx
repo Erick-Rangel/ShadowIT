@@ -4,6 +4,7 @@ import {
   CodeXml,
   PenTool,
   BriefcaseBusiness,
+  UsersRound,
   Lightbulb,
 } from "lucide-react";
 import Art from "../components/Art";
@@ -45,7 +46,8 @@ export default function Simulator({
           </div>
           <div className="counts">
             {roles.map((x, i) => {
-              const Icon = [CodeXml, PenTool, BriefcaseBusiness][i];
+              const Icon =
+                [CodeXml, PenTool, BriefcaseBusiness][i] ?? UsersRound;
               return (
                 <div key={i}>
                   <Icon />

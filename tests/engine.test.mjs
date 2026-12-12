@@ -53,3 +53,16 @@ test("inventario variable, precios y nombres seguros", () => {
   assert.equal(run({ rows: [[10, 1, 0, 9, "Aplicación", 0]] }).best.n, 0);
   assert.equal(run({ rows: [[10, 1, 0, 9, "Aplicación", 7]] }).best.n, 9);
 });
+
+test("los perfiles comparten licencias y respetan sus mínimos", () => {
+  const rows = [
+    [4, 0, 0, 10, "Slack", 24],
+    [2, 0, 0, 25, "Zendesk", 8],
+  ];
+  const result = run({ rows, min: [0, 0, 0, 1, 2] });
+  assert.deepEqual(result.best.roles, [0, 0, 0, 2, 2]);
+  assert.deepEqual(result.best.need, [4, 2]);
+  assert.equal(result.next.cost, 10);
+  assert.throws(() => run({ rows }));
+  assert.equal(run({ rows, min: [0, 0, 0, 3, 2] }).best, null);
+});

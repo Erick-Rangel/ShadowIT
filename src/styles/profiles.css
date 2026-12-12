@@ -1,0 +1,58 @@
+.profiles {
+  padding: 22px;
+  margin: 18px 0;
+}
+.profiles p,
+.roleList {
+  font-size: 14px;
+  color: #486760;
+  line-height: 1.5;
+}
+.profiles .line {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.roleList {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 185px), 1fr));
+  gap: 12px;
+}
+.roleList article {
+  padding: 14px;
+  border-radius: 12px;
+  background: #f1f7f5;
+}
+.roleList .line {
+  color: #123e36;
+  margin-bottom: 6px;
+}
+.roleList button {
+  color: #087050;
+}
+.roleList,
+.counts,
+.step,
+.targets > div,
+.checks,
+.readout {
+  overflow-wrap: anywhere;
+}
+.hero .counts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  row-gap: 16px;
+}
+.counts > div > div {
+  min-width: 0;
+}
+.step > div {
+  flex-shrink: 0;
+}
+.roleEditor .checks label {
+  margin: 0;
+}
+@media (max-width: 550px) {
+  .hero .counts:has(> div:nth-child(4)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

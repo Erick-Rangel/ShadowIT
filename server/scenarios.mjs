@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
-import { solve } from "../shared/engine.mjs";
+import { solve, validProfiles } from "../shared/engine.mjs";
 const lifetime = 30 * 86400;
 // Validar y reconstruir los objetos impide guardar campos adicionales de los archivos.
 function clean(config, rows) {
@@ -48,7 +48,16 @@ export function scenarioAPI(
         return [400, {}];
       let config;
       try {
+        const profiles = input.profiles ?? [];
+        if (
+          !validProfiles(profiles) ||
+          [current, alternative].some(
+            (c) => c.min.length !== profiles.length + 3,
+          )
+        )
+          throw Error();
         config = {
+          profiles,
           sample: input.sample === true,
           current: clean(current, rows),
           alternative: clean(alternative, rows),
@@ -84,7 +93,18 @@ export function scenarioAPI(
     }
     const rows = await storage.inventory(owner, id);
     const { current, alternative, unit, rate, sample } = item;
-    return [200, { rows, current, alternative, unit, rate, sample }];
+    return [
+      200,
+      {
+        profiles: item.profiles ?? [],
+        rows,
+        current,
+        alternative,
+        unit,
+        rate,
+        sample,
+      },
+    ];
   };
 }
 // En desarrollo las pruebas no requieren credenciales ni escriben en la cuenta.

@@ -17,6 +17,7 @@ import { Check } from "lucide-react";
 import Scenarios from "./components/Scenarios";
 export default function App() {
   const [en, setEn] = useState(localStorage.lang === "en"),
+    [profiles, setProfiles] = useState([]),
     [budget, setBudget] = useState(0),
     [min, setMin] = useState([0, 0, 0]),
     [review, setReview] = useState(false),
@@ -34,6 +35,7 @@ export default function App() {
     t("Desarrollo", "Development"),
     t("Diseño", "Design"),
     t("Gestión", "Management"),
+    ...profiles.map((pair) => t(...pair)),
   ];
   const cols = [
     t("Aplicación", "Application"),
@@ -60,7 +62,7 @@ export default function App() {
   function setAlt(value) {
     setDraft({ key, alt: typeof value === "function" ? value(alt) : value });
   }
-  function restore({ sample, rows, current, alternative, unit, rate }) {
+  function restore({ sample, rows, current, alternative, profiles = [] }) {
     const source =
       sample && JSON.stringify(rows) === JSON.stringify(demo) ? demo : rows;
     setRows(source);
@@ -69,8 +71,7 @@ export default function App() {
     setMin(current.min);
     setReview(current.review);
     setBudget(current.budget);
-    setMX(unit === "MXN");
-    setFx(String(rate));
+    setProfiles(profiles);
     const restoredKey = JSON.stringify({
       rows: source,
       budget: current.budget,
@@ -112,9 +113,14 @@ export default function App() {
   function reset() {
     setDraft(null);
     setSelected(0);
-    setMin([0, 0, 0]);
+    setMin(min.map(() => 0));
     setReview(false);
     setBudget(0);
+  }
+  function resetImport(list = []) {
+    reset();
+    setProfiles(list);
+    setMin(Array(3 + list.length).fill(0));
   }
   function popup(type) {
     setError(false);
@@ -132,7 +138,9 @@ export default function App() {
         <Toolbar
           report={{ args, alt, unit, rate, t, money, roles, en, info }}
           scenarios={
-            <Scenarios {...{ args, alt, unit, rate, t, en, restore }} />
+            <Scenarios
+              {...{ args, alt, unit, rate, t, en, profiles, restore }}
+            />
           }
           {...{
             t,
@@ -142,6 +150,7 @@ export default function App() {
             labels,
             popup,
             b,
+            profiles,
             shownCols,
             convert,
             plan,
@@ -218,6 +227,16 @@ export default function App() {
         )}
         {tab < 2 && (
           <Inventory
+            profileProps={{
+              profiles,
+              min,
+              onChange: (list, newRows, mins) => {
+                setRows(newRows);
+                setProfiles(list);
+                setMin(mins);
+                setDraft(null);
+              },
+            }}
             {...{
               roles,
               setRows,
@@ -255,7 +274,7 @@ export default function App() {
               nav(0);
               setRows(demo);
               setInfo(sampleJoin);
-              reset();
+              resetImport();
             }}
           >
             {t("Restaurar datos de prueba", "Restore sample data")}
@@ -276,7 +295,7 @@ export default function App() {
           setError,
           setRows,
           setInfo,
-          reset,
+          reset: resetImport,
           nav,
           setTab,
           args,

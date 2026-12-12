@@ -1,5 +1,6 @@
 import { useRef } from "react";
 import {
+  validProfiles,
   apps,
   demo,
   solve,
@@ -64,12 +65,12 @@ export default function ImportDialog({
               ],
             ].some((h) => h[i] === x),
         ) ||
-        ![5, 8].includes(parsed.data[0].length) ||
-        (parsed.data[0].length === 8 &&
+        ![5, 8, 9, 10].includes(parsed.data[0].length) ||
+        (parsed.data[0].length >= 8 &&
           ![
             "Desarrollo,Diseño,Gestión",
             "Development,Design,Management",
-          ].includes(parsed.data[0].slice(5).join(",")))
+          ].includes(parsed.data[0].slice(5, 8).join(",")))
       )
         throw Error();
       const input = parsed.data.slice(1).map((r) => {
@@ -81,13 +82,21 @@ export default function ImportDialog({
           throw Error();
         const name = r[0].trim(),
           mask =
-            r.length === 5 ? defaultMask(name) : +r[5] + 2 * r[6] + 4 * r[7];
+            r.length === 5
+              ? defaultMask(name)
+              : r.slice(5).reduce((m, x, i) => m | (+x << i), 0);
         return [...r.slice(1, 5).map(Number), name, mask];
       });
-      solve({ ...args, rows: input });
+      const profiles = parsed.data[0]
+        .slice(8)
+        .map((h) =>
+          h.includes("|") ? h.split("|").map((x) => x.trim()) : [h, h],
+        );
+      if (!validProfiles(profiles)) throw Error();
+      solve({ ...args, rows: input, min: Array(3 + profiles.length).fill(0) });
       setInfo(null);
       setRows(input);
-      reset();
+      reset(profiles);
       dialog.current.close();
       setTab(1);
     } catch {
@@ -149,11 +158,13 @@ export default function ImportDialog({
             onClick={() =>
               save(
                 [
-                  [...cols, ...roles],
+                  [...cols, ...roles.slice(0, 3)],
                   ...demo.map((r, i) => [
                     apps[i],
                     ...r,
-                    ...roles.map((_, k) => Number(!!(maskOf(r, i) & (1 << k)))),
+                    ...roles
+                      .slice(0, 3)
+                      .map((_, k) => Number(!!(maskOf(r, i) & (1 << k)))),
                   ]),
                 ],
                 "ShadowIT",

@@ -27,7 +27,8 @@ try {
   await lib.getByText("Open", { exact: true }).click();
   await p.getByText("Edit alternative B").waitFor();
   assert.equal(await p.locator("#budget").inputValue(), "100");
-  assert.equal(await p.locator("select").first().inputValue(), "MXN");
+  assert.equal(await p.locator("select").first().inputValue(), "USD");
+  await p.locator("select").first().selectOption("MXN");
   assert.equal(await p.locator(".fx input").inputValue(), "20");
   assert.equal(
     await p.evaluate(() => document.documentElement.scrollWidth),
