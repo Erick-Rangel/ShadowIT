@@ -1,0 +1,50 @@
+Description: ShadowIT public demo using a single stateless Node service for UI and calculations
+Metadata:
+  AWSToolsMetrics: {AWSAgentToolkit: aws-cloudformation@3.0.0}
+Resources:
+  Role:
+    Type: AWS::IAM::Role
+    Metadata:
+      com.aws.cloudformation.Context: {why: Isolate execution, must: Allow only Lambda}
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: lambda.amazonaws.com}
+            Action: sts:AssumeRole
+  App:
+    Type: AWS::Lambda::Function
+    Metadata:
+      com.aws.cloudformation.Context: {why: Stateless optimizer, must: Publish zip after stack creation}
+    Properties:
+      Runtime: nodejs22.x
+      Role: !GetAtt Role.Arn
+      Handler: index.handler
+      MemorySize: 256
+      Timeout: 5
+      Code:
+        ZipFile: |
+          exports.handler=async()=>({statusCode:200,headers:{"content-type":"text/html; charset=utf-8"},body:"<h1>ShadowIT</h1>Servicio disponible"})
+  Api:
+    Type: AWS::ApiGatewayV2::Api
+    Metadata:
+      com.aws.cloudformation.Context: {why: Public HTTPS endpoint, must: Keep demo data synthetic}
+    Properties:
+      Name: !Ref AWS::StackName
+      ProtocolType: HTTP
+      Target: !GetAtt App.Arn
+  Invoke:
+    Type: AWS::Lambda::Permission
+    Metadata:
+      com.aws.cloudformation.Context: {why: Connect HTTP endpoint, must: Scope to this API}
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref App
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${Api}/*
+Outputs:
+  Url:
+    Value: !GetAtt Api.ApiEndpoint
+  Function:
+    Value: !Ref App
