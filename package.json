@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
-    "test": "node --test engine.test.mjs",
+    "test": "node --test engine.test.mjs join.test.mjs",
     "build": "node build.mjs",
     "start": "node local.mjs"
   },
