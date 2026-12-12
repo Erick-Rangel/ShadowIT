@@ -5,6 +5,7 @@ import { demo } from "../../shared/engine.mjs";
 import "../styles/scenarios.css";
 const config = ({ min, budget, review }) => ({ min, budget, review });
 export default function Scenarios({
+  links,
   profiles,
   args,
   alt,
@@ -35,6 +36,7 @@ export default function Scenarios({
       if (action === "save") {
         await requestScenario(action, {
           name: name.trim(),
+          links,
           profiles,
           sample: args.rows === demo,
           rows: args.rows,

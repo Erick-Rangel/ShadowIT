@@ -1,3 +1,5 @@
+import Prices from "./components/Prices";
+import { samplePrices, prices, matches } from "../shared/prices.mjs";
 import CapacityChart from "./components/CapacityChart";
 import "./styles/expansion.css";
 import Findings from "./views/Findings";
@@ -21,6 +23,7 @@ export default function App() {
     [budget, setBudget] = useState(0),
     [min, setMin] = useState([0, 0, 0]),
     [review, setReview] = useState(false),
+    [links, setLinks] = useState(samplePrices),
     [rows, setRows] = useState(demo),
     [tab, setTab] = useState(0),
     [modal, setModal] = useState(false),
@@ -62,10 +65,18 @@ export default function App() {
   function setAlt(value) {
     setDraft({ key, alt: typeof value === "function" ? value(alt) : value });
   }
-  function restore({ sample, rows, current, alternative, profiles = [] }) {
+  function restore({
+    sample,
+    rows,
+    current,
+    alternative,
+    profiles = [],
+    links = [],
+  }) {
     const source =
       sample && JSON.stringify(rows) === JSON.stringify(demo) ? demo : rows;
     setRows(source);
+    setLinks(links);
     setInfo(source === demo ? sampleJoin : null);
     setSelected(0);
     setMin(current.min);
@@ -118,6 +129,7 @@ export default function App() {
     setBudget(0);
   }
   function resetImport(list = []) {
+    setLinks([]);
     reset();
     setProfiles(list);
     setMin(Array(3 + list.length).fill(0));
@@ -137,10 +149,10 @@ export default function App() {
       <main className="wrap">
         <Toolbar
           estimated={estimated}
-          report={{ args, alt, unit, rate, t, money, roles, en, info }}
+          report={{ links, args, alt, unit, rate, t, money, roles, en, info }}
           scenarios={
             <Scenarios
-              {...{ args, alt, unit, rate, t, en, profiles, restore }}
+              {...{ args, alt, unit, rate, t, en, profiles, links, restore }}
             />
           }
           {...{
@@ -195,6 +207,7 @@ export default function App() {
             {...{ t, rows, info, money, nav, setSelected, unit, convert }}
           />
         )}
+        {tab === 3 && <Prices {...{ rows, links, setLinks, t, money, unit }} />}{" "}
         {tab === 4 && (
           <Compare
             estimateA={estimated}
@@ -237,6 +250,7 @@ export default function App() {
         )}
         {tab < 2 && (
           <Inventory
+            pricing={<Prices {...{ rows, links, setLinks, t, money, unit }} />}
             profileProps={{
               profiles,
               min,
@@ -249,7 +263,18 @@ export default function App() {
             }}
             {...{
               roles,
-              setRows,
+              setRows: (list) => {
+                setRows(list);
+                setLinks((old) =>
+                  old.filter((id) =>
+                    prices.some(
+                      (p) =>
+                        p.id === id &&
+                        list.map(nameOf).some((n) => matches(n, p)),
+                    ),
+                  ),
+                );
+              },
               setInfo,
               setSelected,
               t,
@@ -285,6 +310,7 @@ export default function App() {
               setRows(demo);
               setInfo(sampleJoin);
               resetImport();
+              setLinks(samplePrices);
             }}
           >
             {t("Restaurar datos de prueba", "Restore sample data")}

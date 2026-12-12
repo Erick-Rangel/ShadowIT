@@ -4,6 +4,7 @@ import { useRef } from "react";
 import { nameOf, maskOf } from "../../shared/engine.mjs";
 import { Info } from "lucide-react";
 export default function Inventory({
+  pricing,
   profileProps,
   t,
   tab,
@@ -28,6 +29,7 @@ export default function Inventory({
           {...{ rows, roles, setRows, setInfo, setSelected, editor, money, t }}
         />
       )}
+      {!!tab && pricing}{" "}
       {!!tab && <Profiles {...profileProps} {...{ roles, rows, t }} />}
       <section className="panel table">
         <div className="line">

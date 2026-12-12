@@ -117,12 +117,22 @@ En el simulador, pasa el puntero sobre un punto para explorar o pulsa para aplic
 
 Ejecuta `node tests/catalog-smoke.mjs` para probar el alta de Zendesk, el mapa, la gráfica, los PDF y la persistencia. Usa una URL como argumento si el servidor no está en el puerto 4173.
 
+### Catálogo de precios y detector de sobrecostos
+
+En **Inventario** o **Hallazgos**, abre **Catálogo de precios**. Elige el plan del contrato y verifica su plazo y tipo de licencia en la fuente. La selección conserva el precio contratado. Puedes quitarla con **Cambiar plan → Quitar referencia**. El catálogo se distribuye con la aplicación y se revisa manualmente. Cada visita usa la versión publicada, sin consultas automáticas a proveedores.
+
+La revisión del 11 de diciembre de 2026 incluye 20 tarifas de [GitHub](https://github.com/pricing), [Slack](https://slack.com/pricing), [Zendesk](https://www.zendesk.com/pricing/), [Notion](https://www.notion.com/pricing), [Figma](https://www.figma.com/pricing/) y [Adobe](https://www.adobe.com/creativecloud/business/teams/plans.html). Los importes son mensuales por licencia o agente, en USD de Estados Unidos, sin promociones temporales. El precio de planes anuales es su equivalente mensual. La conversión manual a MXN no representa una cotización local. Al actualizar `shared/prices.mjs` verifica todos los planes antes de modificar la fecha.
+
+El inventario de prueba supone Slack Pro anual, Notion Plus anual, Figma Professional Full anual y Adobe Creative Cloud Pro para equipos. Los CSV importados empiezan sin referencias. Se requiere coincidencia del nombre de la aplicación, sin distinguir mayúsculas. Los planes se guardan por identificador con la comparación en DynamoDB. Al abrirla se utilizan las tarifas de la versión publicada. Para conservar la referencia histórica descarga el PDF.
+
+El exceso mensual suma únicamente las diferencias positivas entre precio contratado y público, multiplicadas por las licencias contratadas. Se calcula en centavos de USD. La proyección usa doce meses al mismo precio y volumen. Revisa impuestos, soporte, región y condiciones antes de negociar. El importe puede coincidir con licencias pendientes de revisión.
+
 ### Ejemplos de informes
 
 - [Informe en español y MXN](ejemplo-MXN.pdf)
 - [Informe en inglés y USD](ejemplo-USD.pdf)
 
-Ambos usan datos ficticios con 10 licencias de Zendesk a 25.50 USD, nueve asignadas y dos por revisar. Gestión y Soporte técnico comparten Zendesk. En B se exige al menos una incorporación de Soporte técnico. El ejemplo en pesos usa una tasa ilustrativa de 20 MXN por USD.
+Ambos usan datos ficticios con 10 licencias de Zendesk a 25.50 USD, nueve asignadas y dos por revisar. Gestión y Soporte técnico comparten Zendesk. En B se exige al menos una incorporación de Soporte técnico. Al seleccionar Zendesk Support Team anual, la diferencia mensual es de 65 USD en Zendesk y 75 USD en Slack. El ejemplo en pesos usa una tasa ilustrativa de 20 MXN por USD.
 
 ### Comprobaciones locales
 

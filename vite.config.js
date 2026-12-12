@@ -28,12 +28,12 @@ export default defineConfig({
         for (const module of ["aws-store", "scenarios"]) {
           writeFileSync(
             "dist/" + module + ".mjs",
-            readFileSync("server/" + module + ".mjs", "utf8").replace(
-              "../shared/engine.mjs",
-              "./engine.mjs",
-            ),
+            readFileSync("server/" + module + ".mjs", "utf8")
+              .replace("../shared/prices.mjs", "./prices.mjs")
+              .replace("../shared/engine.mjs", "./engine.mjs"),
           );
         }
+        copyFileSync("shared/prices.mjs", "dist/prices.mjs");
         copyFileSync("shared/optimizer.mjs", "dist/optimizer.mjs");
         copyFileSync("shared/engine.mjs", "dist/engine.mjs");
         writeFileSync(

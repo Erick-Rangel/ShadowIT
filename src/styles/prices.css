@@ -1,0 +1,104 @@
+.priceReview {
+  padding: 22px;
+  margin: 18px 0;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.priceReview .line,
+.unlinked {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.priceMetrics,
+.priceReview article {
+  display: grid;
+  gap: 16px;
+  align-items: center;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.priceMetrics {
+  padding: 18px;
+  background: #edf7f1;
+  border-radius: 12px;
+  color: #25514b;
+  margin-top: 16px;
+  font-size: 13px;
+}
+.priceMetrics strong {
+  display: block;
+  font-size: 21px;
+  margin-top: 6px;
+  color: #123b34;
+}
+.priceReview article {
+  grid-template-columns: 1.5fr 1fr 1fr auto;
+  border-top: 1px solid #e1eae8;
+  padding: 14px 0;
+}
+.priceReview small {
+  display: block;
+  font-size: 13px;
+  margin-top: 6px;
+}
+.priceReview p,
+.unlinked,
+.priceReview > small {
+  color: #516769;
+  line-height: 1.55;
+}
+.priceReview a,
+.unlink {
+  color: #076753;
+  text-decoration: underline;
+}
+.unlinked {
+  margin: 14px 0;
+}
+.excess {
+  color: #a64113;
+}
+.priceGroup {
+  margin: 20px 0;
+}
+.priceChoice {
+  display: flex;
+  justify-content: space-between;
+  text-align: left;
+  align-items: center;
+  gap: 12px;
+  border-radius: 8px;
+  padding: 12px;
+  width: 100%;
+  margin: 5px 0;
+  background: #f2f6f5;
+}
+.priceChoice[aria-pressed="true"],
+.priceChoice:enabled:hover {
+  background: #d8f5db;
+  color: #154430;
+}
+.priceChoice:disabled {
+  cursor: default;
+  opacity: 1;
+  color: #4e5f63;
+}
+@media (max-width: 810px) {
+  .priceMetrics,
+  .priceReview article {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .priceReview article > div:first-child {
+    grid-column: 1/-1;
+  }
+  .priceReview article button {
+    grid-column: 1/-1;
+  }
+  .priceMetrics strong {
+    font-size: 17px;
+  }
+  .priceReview {
+    padding: 16px;
+  }
+}

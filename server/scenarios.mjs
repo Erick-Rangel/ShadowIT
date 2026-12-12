@@ -1,3 +1,4 @@
+import { validLinks } from "../shared/prices.mjs";
 import { createHash, randomUUID } from "node:crypto";
 import { solve, validProfiles } from "../shared/engine.mjs";
 const lifetime = 30 * 86400;
@@ -48,7 +49,9 @@ export function scenarioAPI(
         return [400, {}];
       let config;
       try {
-        const profiles = input.profiles ?? [];
+        const profiles = input.profiles ?? [],
+          links = input.links ?? [];
+        if (!validLinks(rows, links)) throw Error();
         if (
           !validProfiles(profiles) ||
           [current, alternative].some(
@@ -57,6 +60,7 @@ export function scenarioAPI(
         )
           throw Error();
         config = {
+          links,
           profiles,
           sample: input.sample === true,
           current: clean(current, rows),
@@ -96,6 +100,7 @@ export function scenarioAPI(
     return [
       200,
       {
+        links: item.links ?? [],
         profiles: item.profiles ?? [],
         rows,
         current,

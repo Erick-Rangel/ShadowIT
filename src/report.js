@@ -1,7 +1,9 @@
+import { audit, checked, label } from "../shared/prices.mjs";
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 import { totals, nameOf, solve } from "../shared/engine.mjs";
 import { findings } from "../shared/analysis.mjs";
 export async function downloadReport({
+  links = [],
   args,
   alt,
   unit,
@@ -398,6 +400,92 @@ export async function downloadReport({
       13,
       bold,
       teal,
+    );
+  }
+
+  const { items, total } = audit(rows, links);
+  if (items.length) {
+    start(t("Revisión de precios", "Price review"));
+    txt(
+      t(
+        "Precios públicos de EE. UU. verificados el ",
+        "US list prices checked on ",
+      ) +
+        checked +
+        " · " +
+        unit,
+      36,
+      115,
+      11,
+      regular,
+      teal,
+    );
+    txt(
+      t("Exceso mensual", "Monthly excess") + "   " + money(total / 100),
+      36,
+      151,
+      15,
+      bold,
+    );
+    txt(
+      t("Proyección anual", "Annual projection") +
+        "   " +
+        money((total * 12) / 100),
+      36,
+      178,
+      15,
+      bold,
+    );
+    const header = [
+      t("Aplicación y plan", "App and plan"),
+      t("Licencias", "Seats"),
+      t("Contrato", "Contract"),
+      t("Público", "List"),
+      t("Exceso", "Excess"),
+    ];
+    [
+      header,
+      ...items.map((p) => [
+        p.name + " · " + label(p, t),
+        p.seats,
+        money(p.paid / 100),
+        money(p.cents / 100),
+        money(p.excess / 100),
+      ]),
+    ].forEach((row, i) => {
+      const y = 210 + i * 45;
+      if (i % 2 === 0) box(36, y, 523, 45, pale);
+      row.forEach((v, k) =>
+        txt(
+          v,
+          [42, 312, 383, 448, 552][k],
+          y + 18,
+          10,
+          i ? regular : bold,
+          ink,
+          [218, 47, 65, 60, 98][k],
+          !!k,
+        ),
+      );
+      if (i) txt(items[i - 1].url, 42, y + 34, 9, regular, teal);
+    });
+    txt(
+      t(
+        "Contrato y precio público por licencia al mes. Exceso mensual sobre todas las contratadas.",
+        "Monthly contract and list prices per seat. Monthly excess covers all purchased seats.",
+      ),
+      36,
+      562,
+      11,
+    );
+    txt(
+      t(
+        "Verifica plan, plazo, impuestos y extras. Evita sumar esta diferencia al valor de licencias sin uso.",
+        "Check plan, term, tax and extras. Do not add this difference to the value of idle seats.",
+      ),
+      36,
+      587,
+      11,
     );
   }
   const url = URL.createObjectURL(

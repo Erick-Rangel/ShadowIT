@@ -44,6 +44,8 @@ try {
   await f.locator("button[type=submit]").click();
   await p.locator("tbody tr").filter({ hasText: "Zendesk" }).waitFor();
   assert.match(await p.locator(".business").innerText(), /4,440/);
+  await p.getByText("+ Zendesk · Elegir plan").click();
+  await p.locator(".priceChoice").filter({ hasText: "$19" }).click();
   await p.screenshot({ path: "catalog.png" });
 
   await p.getByText("Agregar perfil").click();
@@ -79,6 +81,10 @@ try {
   );
   await nav(1);
   assert.match(await p.locator("tbody").innerText(), /Zendesk/);
+  assert.equal(
+    await p.locator(".priceMetrics strong").first().innerText(),
+    "$140",
+  );
   await p.locator(".library").click();
   await p.locator(".saved button").last().click();
   await p.getByText("Confirm deletion").click();
