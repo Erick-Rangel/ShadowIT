@@ -12,7 +12,7 @@ ShadowIT cruza empleados, suscripciones y uso de software para detectar licencia
 
 1. Abre **Hallazgos**. El ejemplo identifica 11 licencias por revisar con un valor mensual de 219 USD. Selecciona una aplicación para rastrear los registros en el mapa.
 2. Abre **Comparador**. Con presupuesto adicional de 0 USD, la capacidad pasa de 11 a 14 personas si se autoriza recuperar todas las licencias pendientes.
-3. Ajusta el presupuesto y los mínimos por perfil. Descarga la comparación o aplica la alternativa al simulador.
+3. Ajusta el presupuesto y los mínimos por perfil. Abre **Escenarios** y guarda la comparación. Puedes recuperarla en el mismo navegador durante 30 días.
 
 La demo usa datos ficticios. No modifica suscripciones reales. El valor revisable no equivale a una reducción de la factura. La interfaz funciona en español e inglés con USD o MXN a una tasa manual.
 
@@ -27,4 +27,5 @@ npm run dev
 
 Abre la URL que muestra Vite. Ejecuta `npm test` para probar el motor.
 
-**Tecnologías** · React, Vite, JavaScript y Node.js. AWS Lambda y API Gateway sirven la web y verifican los cálculos. CloudFormation define el despliegue.
+**Tecnologías** · React, Vite, JavaScript y Node.js. AWS Lambda y API Gateway sirven la web y verifican los cálculos. S3 almacena inventarios agregados y DynamoDB guarda los escenarios. CloudFormation define el despliegue.
+

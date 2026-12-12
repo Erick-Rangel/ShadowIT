@@ -12,7 +12,7 @@ Se enumeran combinaciones de hasta 50 incorporaciones con una persona de gestió
 
 ## Arquitectura
 
-CloudFormation crea una API HTTP pública en API Gateway conectada a AWS Lambda con Node.js 22. La misma función entrega React y responde a POST /api/solve. El navegador calcula la propuesta y envía únicamente los totales, precios y restricciones para recalcular en el servidor con el mismo algoritmo. No hay base de datos ni almacenamiento del archivo. El idioma se guarda en el navegador.
+CloudFormation crea una API HTTP pública en API Gateway conectada a AWS Lambda con Node.js 22. La misma función entrega React y responde a POST /api/solve. El navegador calcula la propuesta y envía únicamente los totales, precios y restricciones para recalcular en el servidor con el mismo algoritmo. Solo al guardar una comparación, POST /api/scenarios registra su configuración en DynamoDB y el inventario agregado en S3. El idioma se guarda en el navegador.
 
 ## Desarrollo
 
@@ -73,8 +73,26 @@ Ejecuta `node tests/map-smoke.mjs` con el servidor local activo o indica la URL 
 
 A refleja el simulador actual. B comienza con la decisión de recuperar licencias invertida. Edita sus condiciones y compara la capacidad, los perfiles, el gasto adicional y el valor de compras evitadas. Las diferencias se calculan como B menos A. Si cambias la composición de los equipos, la diferencia de compras evitadas también refleja ese cambio. No la sumes al valor de los hallazgos.
 
-El botón de restablecer en B copia las condiciones de A. El botón de aplicar lleva B al simulador. Al abandonar la vista sin aplicar se descarta la alternativa. Ambas propuestas son temporales. Descarga el CSV para conservarlas.
+El botón de restablecer en B copia las condiciones de A. El botón de aplicar lleva B al simulador. Si cambias A, B se reinicia con la recuperación invertida. Puedes guardar ambos escenarios desde el botón Escenarios antes de cambiar A.
 
 La vista de hallazgos distingue bajas e inactividad. Sin datos individuales muestra el total por revisar sin inferir causas. Los filtros solo afectan a la tabla, su total y su descarga. La simulación de recuperación siempre abarca el inventario completo.
 
 Ejecuta `node tests/analysis-smoke.mjs` para probar ambas vistas con el servidor de producción local en el puerto 4173. Los tres recorridos aceptan como primer argumento la URL de Vite o de AWS.
+
+
+## Guardar, recuperar y eliminar
+
+En **Escenarios**, elige un nombre ficticio y guarda. Abre de nuevo el panel después de recargar para recuperar la comparación. El idioma sigue el navegador y la comparación recupera su divisa y tasa. Para borrar una comparación pulsa la papelera y confirma.
+
+- La API asocia cada escenario a una clave aleatoria del navegador. No hay cuentas ni sincronización entre dispositivos. Borrar los datos del sitio elimina el acceso. Cualquiera con acceso a ese perfil del navegador podría abrir los escenarios. No uses datos reales.
+- DynamoDB guarda el nombre, las restricciones, la tasa y las fechas. S3 almacena únicamente las seis filas numéricas de inventario en un objeto privado. Los CSV y los identificadores individuales nunca se incluyen. Para recuperar el detalle de empleados de una importación debes volver a cargar los CSV.
+- La aplicación limita cada navegador a 10 comparaciones vigentes y deja de mostrarlas a los 30 días. El ciclo de vida de S3 y el TTL de DynamoDB se encargan de la limpieza física posterior. El plazo de eliminación física no es instantáneo.
+- En local el almacenamiento es temporal en memoria. Prueba el recorrido con `node tests/scenarios-smoke.mjs`. En AWS se usa el SDK v3 del entorno de Lambda.
+
+## Operación entre presentaciones
+
+La arquitectura usa Lambda sin capacidad aprovisionada, API Gateway HTTP, DynamoDB bajo demanda y S3 Standard. Evita consultas periódicas y no despliega servidores dedicados. La interfaz carga la lista al abrir el panel. El límite por navegador no impone un techo de facturación.
+
+Para suspender la web y la API temporalmente, desactiva el punto de conexión predeterminado de la API HTTP de ShadowITDemo y vuelve a habilitarlo antes de la evaluación. Comprueba la URL después del cambio. La suspensión no detiene la caducidad ni el almacenamiento. [Instrucciones de API Gateway](https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-disable-default-endpoint.html).
+
+Al retirar el proyecto definitivamente, CloudFormation conserva el bucket y la tabla por protección. Si eliminas la pila, verifica los recursos retenidos en la región de Ohio y decide si debes conservarlos o eliminarlos después de exportar los escenarios necesarios.
