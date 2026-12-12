@@ -138,3 +138,9 @@ Ambos usan datos ficticios con 10 licencias de Zendesk a 25.50 USD, nueve asigna
 
 - Ejecuta `node scripts/benchmark.mjs` para medir 15 cálculos por inventario después del calentamiento y 1 000 cambios de presupuesto. Los tiempos corresponden al motor local y excluyen red y presentación.
 - Ejecuta `.\scripts\credits.ps1 -Profile nombre-del-perfil` desde PowerShell con AWS CLI para consultar el plan, el crédito restante y las actividades de tu cuenta. Usa solo consultas de lectura de AWS Free Tier. Las actividades dependen de la cuenta y tienen un [límite de recompensas conjunto](https://aws.amazon.com/free/free-tier-faqs/).
+
+### Asistente y plan de acciones
+
+Las consultas se interpretan en el navegador mediante reglas en español e inglés. No requieren Bedrock ni envían el texto a un modelo. Usa las sugerencias, pregunta por un proveedor del inventario o indica cifras antes de cada perfil. Las cantidades solicitadas se interpretan como mínimos. El cálculo busca el equipo más grande que cabe en el presupuesto mensual. Si omites la moneda, se toma la de la vista al enviar la pregunta. Si omites el presupuesto o los mínimos, se conservan los de A. Revisa la distribución y pulsa **Usar como alternativa B** para comparar.
+
+Las acciones se ordenan por potencial mensual. Se supone que se retiran todas las licencias pendientes y se negocia el precio público solo para las restantes. Con el ejemplo inicial, el valor mensual es 219 USD más 72.75 USD de diferencia sobre las licencias restantes. El importe confirmado se introduce manualmente al comprobar la factura. Si solo hubo reasignación, registra cero. Los estados se guardan en Escenarios y se incluyen en el PDF y el CSV del plan. Modificar las cifras de una aplicación o cambiar su referencia reinicia su acción. No se ejecutan bajas ni cambios de contrato.

@@ -1,8 +1,10 @@
+import { actionPlan, summary, stages } from "../shared/actions.mjs";
 import { audit, checked, label } from "../shared/prices.mjs";
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 import { totals, nameOf, solve } from "../shared/engine.mjs";
 import { findings } from "../shared/analysis.mjs";
 export async function downloadReport({
+  progress = [],
   links = [],
   args,
   alt,
@@ -486,6 +488,81 @@ export async function downloadReport({
       36,
       587,
       11,
+    );
+  }
+
+  const tasks = actionPlan(rows, links, progress);
+  const amounts = summary(tasks);
+  for (let i = 0; i < tasks.length; i += 18) {
+    start(t("Plan de acciones", "Action plan"));
+    txt(
+      t(
+        "Estimaciones mensuales al retirar licencias pendientes y renegociar las restantes.",
+        "Monthly estimates from removing flagged seats and renegotiating the rest.",
+      ),
+      36,
+      114,
+    );
+    txt(
+      t("Pendiente", "Pending") +
+        " " +
+        money(amounts[0] / 100) +
+        "   ·   " +
+        t("Aprobado", "Approved") +
+        " " +
+        money(amounts[1] / 100) +
+        "   ·   " +
+        t("Confirmado", "Confirmed") +
+        " " +
+        money(amounts[2] / 100),
+      36,
+      143,
+      12,
+      bold,
+      teal,
+    );
+    const headings = [
+      t("Aplicación", "App"),
+      t("Estado", "Status"),
+      t("Potencial", "Potential"),
+      t("Confirmado", "Confirmed"),
+    ];
+    [
+      headings,
+      ...tasks
+        .slice(i, i + 18)
+        .map((x) => [
+          x.app,
+          stages(t)[x.status],
+          money(x.potential / 100),
+          x.status === 2 ? money(x.actual / 100) : "-",
+        ]),
+    ].forEach((row, j) => {
+      const y = 166 + 30 * j;
+      if (j % 2 === 0) box(36, y, 523, 30, pale);
+      row.forEach((v, k) =>
+        txt(
+          v,
+          [43, 212, 415, 550][k],
+          y + 19,
+          11,
+          j ? regular : bold,
+          ink,
+          [160, 95, 101, 130][k],
+          k > 1,
+        ),
+      );
+    });
+    txt(
+      t(
+        "El usuario registra los importes confirmados. No se modifican suscripciones.",
+        "Confirmed amounts are user-reported. Subscriptions remain unchanged.",
+      ),
+      36,
+      766,
+      10,
+      regular,
+      gray,
     );
   }
   const url = URL.createObjectURL(

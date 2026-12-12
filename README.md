@@ -16,6 +16,8 @@ ShadowIT cruza empleados, suscripciones y uso de software para detectar licencia
 4. Explora la gráfica del simulador y pulsa **Informe PDF** para descargar la comparación, el inventario y la revisión de precios.
 5. Ajusta el presupuesto y los mínimos por perfil. Abre **Escenarios** y guarda la comparación. Puedes recuperarla en el mismo navegador durante 30 días.
 
+6. Abre **Asistente** y pregunta «¿Puedo contratar 5 desarrolladores y 3 diseñadores con 100 USD?». Envía la propuesta al comparador como alternativa B. En el plan de acciones, aprueba una revisión y registra la reducción mensual comprobada.
+
 La demo usa datos ficticios. No modifica suscripciones reales. El valor revisable no equivale a una reducción de la factura. La interfaz funciona en español e inglés con USD o MXN a una tasa manual.
 
 ## Ejecutar en local

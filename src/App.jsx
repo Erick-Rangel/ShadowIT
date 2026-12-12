@@ -1,3 +1,5 @@
+import Assistant from "./views/Assistant";
+import { reconcile } from "../shared/actions.mjs";
 import Prices from "./components/Prices";
 import { samplePrices, prices, matches } from "../shared/prices.mjs";
 import CapacityChart from "./components/CapacityChart";
@@ -23,6 +25,7 @@ export default function App() {
     [budget, setBudget] = useState(0),
     [min, setMin] = useState([0, 0, 0]),
     [review, setReview] = useState(false),
+    [progress, setProgress] = useState([]),
     [links, setLinks] = useState(samplePrices),
     [rows, setRows] = useState(demo),
     [tab, setTab] = useState(0),
@@ -55,6 +58,7 @@ export default function App() {
     t("Mapa de licencias", "License map"),
     t("Hallazgos", "Findings"),
     t("Comparador", "Compare"),
+    t("Asistente", "Assistant"),
   ];
   const args = { rows, budget, review, min },
     key = JSON.stringify(args);
@@ -71,10 +75,12 @@ export default function App() {
     current,
     alternative,
     profiles = [],
+    progress = [],
     links = [],
   }) {
     const source =
       sample && JSON.stringify(rows) === JSON.stringify(demo) ? demo : rows;
+    setProgress(progress);
     setRows(source);
     setLinks(links);
     setInfo(source === demo ? sampleJoin : null);
@@ -129,6 +135,7 @@ export default function App() {
     setBudget(0);
   }
   function resetImport(list = []) {
+    setProgress([]);
     setLinks([]);
     reset();
     setProfiles(list);
@@ -138,6 +145,10 @@ export default function App() {
     setError(false);
     setModal(type);
     dialog.current.showModal();
+  }
+  function updateLinks(list) {
+    setProgress(reconcile(rows, links, progress, rows, list));
+    setLinks(list);
   }
   function nav(i) {
     setTab(i);
@@ -149,10 +160,33 @@ export default function App() {
       <main className="wrap">
         <Toolbar
           estimated={estimated}
-          report={{ links, args, alt, unit, rate, t, money, roles, en, info }}
+          report={{
+            progress,
+            links,
+            args,
+            alt,
+            unit,
+            rate,
+            t,
+            money,
+            roles,
+            en,
+            info,
+          }}
           scenarios={
             <Scenarios
-              {...{ args, alt, unit, rate, t, en, profiles, links, restore }}
+              {...{
+                args,
+                alt,
+                unit,
+                rate,
+                t,
+                en,
+                profiles,
+                links,
+                progress,
+                restore,
+              }}
             />
           }
           {...{
@@ -185,6 +219,26 @@ export default function App() {
             )}
           </p>
         )}
+        {tab === 5 && (
+          <Assistant
+            {...{
+              args,
+              alt,
+              links,
+              progress,
+              setProgress,
+              t,
+              profiles,
+              roles,
+              money,
+              convert,
+              unit,
+              rate,
+              setAlt,
+              nav,
+            }}
+          />
+        )}
         {tab === 2 && (
           <ShadowMap
             {...{
@@ -207,7 +261,9 @@ export default function App() {
             {...{ t, rows, info, money, nav, setSelected, unit, convert }}
           />
         )}
-        {tab === 3 && <Prices {...{ rows, links, setLinks, t, money, unit }} />}{" "}
+        {tab === 3 && (
+          <Prices {...{ rows, links, setLinks: updateLinks, t, money, unit }} />
+        )}{" "}
         {tab === 4 && (
           <Compare
             estimateA={estimated}
@@ -250,7 +306,11 @@ export default function App() {
         )}
         {tab < 2 && (
           <Inventory
-            pricing={<Prices {...{ rows, links, setLinks, t, money, unit }} />}
+            pricing={
+              <Prices
+                {...{ rows, links, setLinks: updateLinks, t, money, unit }}
+              />
+            }
             profileProps={{
               profiles,
               min,
@@ -264,6 +324,7 @@ export default function App() {
             {...{
               roles,
               setRows: (list) => {
+                setProgress(reconcile(rows, links, progress, list, links));
                 setRows(list);
                 setLinks((old) =>
                   old.filter((id) =>

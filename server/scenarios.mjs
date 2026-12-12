@@ -1,3 +1,4 @@
+import { validProgress } from "../shared/actions.mjs";
 import { validLinks } from "../shared/prices.mjs";
 import { createHash, randomUUID } from "node:crypto";
 import { solve, validProfiles } from "../shared/engine.mjs";
@@ -59,7 +60,10 @@ export function scenarioAPI(
           )
         )
           throw Error();
+        const progress = input.progress ?? [];
+        if (!validProgress(rows, links, progress)) throw Error();
         config = {
+          progress,
           links,
           profiles,
           sample: input.sample === true,
@@ -100,6 +104,7 @@ export function scenarioAPI(
     return [
       200,
       {
+        progress: item.progress ?? [],
         links: item.links ?? [],
         profiles: item.profiles ?? [],
         rows,

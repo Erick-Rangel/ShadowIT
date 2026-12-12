@@ -1,0 +1,199 @@
+.advisor,
+.taskTotals,
+.workplan article {
+  display: grid;
+  gap: 18px;
+}
+.advisor {
+  grid-template-columns: 1.25fr 1fr;
+  background: linear-gradient(125deg, #10252c, #174d42);
+  color: white;
+  border-radius: 18px;
+  padding: 24px;
+  overflow-wrap: anywhere;
+}
+.ask {
+  padding: 10px;
+}
+.ask h2 svg {
+  color: #c0ff7e;
+}
+.ask p {
+  color: #ccdfdb;
+  line-height: 1.55;
+}
+.ask form,
+.suggest,
+.taskButtons,
+.workplan form,
+.workplan h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.ask form {
+  background: white;
+  border-radius: 12px;
+  padding: 6px;
+}
+.ask input,
+.workplan input {
+  padding: 10px;
+  border-radius: 8px;
+  cursor: text;
+  color: #152e32;
+}
+.ask input {
+  border: 0;
+  flex: 1;
+  min-width: 90px;
+}
+.ask form .btn {
+  background: #c0ff7e;
+  color: #142d2b;
+  border: none;
+}
+.suggest {
+  margin-top: 16px;
+}
+.suggest button {
+  font-size: 12px;
+  border: 1px solid #ffffff52;
+  padding: 7px 11px;
+  border-radius: 14px;
+  text-align: left;
+  line-height: 1.45;
+}
+.suggest button:hover {
+  color: #c0ff7e;
+}
+.answer {
+  background: #f0faf4;
+  border-radius: 14px;
+  color: #173f38;
+  padding: 23px;
+  min-width: 0;
+}
+.answer strong {
+  display: block;
+  margin: 15px 0;
+  font-size: 23px;
+  letter-spacing: -0.6px;
+}
+.answer p {
+  line-height: 1.5;
+  margin: 7px 0;
+}
+.answer .btn {
+  margin-top: 18px;
+}
+.workplan {
+  margin-top: 18px;
+  padding: 24px;
+  overflow-wrap: anywhere;
+}
+.workplan p {
+  color: #516769;
+  line-height: 1.55;
+}
+.taskTotals {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 20px 0;
+  gap: 10px;
+}
+.taskTotals div {
+  background: #f3f6f7;
+  border-radius: 10px;
+  padding: 15px;
+}
+.taskTotals div:last-child {
+  background: #e3f7e9;
+  color: #095a45;
+}
+.taskTotals strong {
+  display: block;
+  margin-top: 7px;
+  font-size: 21px;
+}
+.workplan article {
+  grid-template-columns: 1fr minmax(120px, 18%) 260px;
+  align-items: center;
+  padding: 18px 0;
+  border-top: 1px solid #e1e8e6;
+}
+.workplan h3 {
+  font-size: 16px;
+  margin: 0 0 6px;
+}
+.phase {
+  background: #f3f5f6;
+  font-size: 12px;
+  border-radius: 10px;
+  padding: 4px 9px;
+  color: #566371;
+}
+.phase.s1 {
+  color: #155589;
+  background: #e5f3ff;
+}
+.phase.s2 {
+  color: #056245;
+  background: #e3f7e9;
+}
+.workplan article p {
+  font-size: 13px;
+  margin: 2px 0;
+}
+.workplan article b {
+  display: block;
+  margin-top: 6px;
+  font-size: 17px;
+}
+.taskButtons {
+  justify-content: flex-end;
+}
+.workplan form {
+  grid-column: 1/-1;
+  background: #f4f7f6;
+  border-radius: 10px;
+  padding: 14px;
+}
+.workplan input {
+  max-width: 140px;
+  border: 1px solid #b3cec4;
+}
+@media (max-width: 900px) {
+  .advisor,
+  .workplan article {
+    grid-template-columns: 1fr;
+  }
+  .taskButtons {
+    justify-content: flex-start;
+  }
+}
+@media (max-width: 600px) {
+  .advisor,
+  .workplan {
+    padding: 14px;
+  }
+  .ask {
+    padding: 2px;
+  }
+  .taskTotals {
+    grid-template-columns: 1fr;
+  }
+  .taskTotals div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .taskTotals strong {
+    font-size: 16px;
+    margin: 0;
+  }
+  .ask form .btn svg {
+    display: none;
+  }
+}

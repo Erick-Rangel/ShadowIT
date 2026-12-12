@@ -29,10 +29,12 @@ export default defineConfig({
           writeFileSync(
             "dist/" + module + ".mjs",
             readFileSync("server/" + module + ".mjs", "utf8")
+              .replace("../shared/actions.mjs", "./actions.mjs")
               .replace("../shared/prices.mjs", "./prices.mjs")
               .replace("../shared/engine.mjs", "./engine.mjs"),
           );
         }
+        copyFileSync("shared/actions.mjs", "dist/actions.mjs");
         copyFileSync("shared/prices.mjs", "dist/prices.mjs");
         copyFileSync("shared/optimizer.mjs", "dist/optimizer.mjs");
         copyFileSync("shared/engine.mjs", "dist/engine.mjs");
