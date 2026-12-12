@@ -1,0 +1,80 @@
+## Datos y método
+
+Usa exclusivamente datos sintéticos o públicos de prueba. En **Importar CSV** descarga la plantilla. Mantén las seis aplicaciones y los encabezados. Cada fila incluye cantidades contratadas, asignadas, pendientes de revisión dentro de las asignadas y precio mensual unitario en USD enteros. Se admiten archivos de hasta 20 000 bytes con separador de coma.
+
+La disponibilidad es contratadas menos asignadas. El escenario opcional suma las pendientes. La simulación supone licencias intercambiables por aplicación, precios lineales y disponibilidad inmediata. No modifica cuentas, no determina autorizaciones y no representa una reducción real de la factura.
+
+- Desarrollo usa GitHub, Slack, Notion y Jira.
+- Diseño usa Figma, Adobe, Slack y Notion.
+- Gestión usa Jira, Slack y Notion.
+
+Se enumeran combinaciones de hasta 50 incorporaciones con una persona de gestión como mínimo por cada cinco de desarrollo. Se calcula el costo de los faltantes por aplicación. Se maximiza el tamaño dentro del presupuesto y los mínimos, después se minimiza el gasto. En empates se priorizan desarrollo y luego diseño. La siguiente plaza puede implicar cambiar la mezcla de perfiles.
+
+## Arquitectura
+
+CloudFormation crea una API HTTP pública en API Gateway conectada a AWS Lambda con Node.js 22. La misma función entrega React y responde a POST /api/solve. El navegador calcula la propuesta y envía únicamente los totales, precios y restricciones para recalcular en el servidor con el mismo algoritmo. No hay base de datos ni almacenamiento del archivo. El idioma se guarda en el navegador.
+
+## Desarrollo
+
+Node.js 20 o 22 y npm. Ejecuta en la raíz del proyecto.
+
+```sh
+npm ci
+npm test
+npm run build
+npm start
+```
+
+Abre http://127.0.0.1:4173 y ejecuta en otra terminal `node tests/smoke.mjs` para probar con Edge instalado. Puedes pasar la URL pública como argumento. Para desarrollo usa npm run dev, que incluye la API local y recarga los cambios.
+
+## Publicación
+
+Con AWS CLI, PowerShell y un perfil autorizado en Ohio, configura AWS_PROFILE en tu sesión y ejecuta `.\scripts\publish.ps1`. El script prueba, compila, despliega el entorno ShadowITDemo y actualiza la función con el paquete de la aplicación. La plantilla sola publica una página de comprobación. El servicio público puede generar cargos según el uso.
+
+
+## Mapa de licencias y cruce de datos
+
+Abre **Importar CSV → Cruzar tres archivos** y pulsa el nombre de cada fuente para descargar su ejemplo. Se incluyen 80 empleados ficticios, seis suscripciones y 265 asignaciones. Selecciona los tres archivos y pulsa **Cruzar archivos**. También puedes importar el ejemplo de un solo archivo desde **Consolidado**.
+
+| Archivo | Clave | Contenido |
+| --- | --- | --- |
+| Empleados | Empleado | Identificador anónimo alfanumérico y estado activo o baja |
+| Suscripciones | Aplicación | Cantidad contratada y precio mensual unitario en USD enteros |
+| Uso | Empleado y aplicación | Una fila por licencia asignada, incluso sin actividad, con días sin uso |
+
+Los tres CSV admiten hasta 2 MB cada uno. Usa las plantillas en español o inglés, sin filas vacías. Incluye el inventario completo de asignaciones para evitar sobreestimar la capacidad disponible. La aplicación rechaza duplicados, referencias desconocidas y asignaciones superiores a las contratadas. Se cuentan una sola vez las licencias por revisar, aunque coincidan una baja y 90 días o más de inactividad. No se revocan accesos.
+
+El mapa muestra las necesidades del equipo propuesto y el origen de las asignaciones actuales. Selecciona una aplicación para destacar sus conexiones y consultar las filas de empleados, suscripciones y uso. La animación se puede pausar y respeta la preferencia del dispositivo de reducir movimiento. Los registros individuales se procesan en el navegador. La importación consolidada no incluye ese detalle.
+
+## Moneda e idioma
+
+La divisa de entrada y cálculo es USD. Al elegir MXN, la pantalla y los informes convierten los importes mediante una tasa manual de pesos por dólar. El valor inicial de 18 es ilustrativo y no es una cotización de mercado. Para reimportar un inventario exportado elige USD antes de descargarlo. La moneda, la tasa y el idioma se guardan en el navegador. Al recargar se restablecen los datos de prueba.
+
+## Pruebas de integración
+
+Ejecuta `node tests/map-smoke.mjs` con el servidor local activo o indica la URL como argumento. La prueba usa Edge, cambia una suscripción, comprueba el nuevo plan y verifica los importes en pesos en la interfaz en inglés.
+
+
+## Organización del proyecto
+
+| Ruta | Responsabilidad |
+| --- | --- |
+| src/views | Simulador, inventario, mapa, hallazgos y comparación |
+| src/components | Controles reutilizables, navegación e importación |
+| src/hooks | Moneda y verificación remota de escenarios |
+| src/styles | Estilos de las vistas |
+| shared | Optimización, cruce de archivos y agregación de hallazgos |
+| server | API de Node.js y servidor para la compilación local |
+| tests | Pruebas de Node.js y recorridos de navegador |
+| infra | Plantilla de CloudFormation |
+| scripts | Publicación en AWS |
+
+## Interpretación del comparador
+
+A refleja el simulador actual. B comienza con la decisión de recuperar licencias invertida. Edita sus condiciones y compara la capacidad, los perfiles, el gasto adicional y el valor de compras evitadas. Las diferencias se calculan como B menos A. Si cambias la composición de los equipos, la diferencia de compras evitadas también refleja ese cambio. No la sumes al valor de los hallazgos.
+
+El botón de restablecer en B copia las condiciones de A. El botón de aplicar lleva B al simulador. Al abandonar la vista sin aplicar se descarta la alternativa. Ambas propuestas son temporales. Descarga el CSV para conservarlas.
+
+La vista de hallazgos distingue bajas e inactividad. Sin datos individuales muestra el total por revisar sin inferir causas. Los filtros solo afectan a la tabla, su total y su descarga. La simulación de recuperación siempre abarca el inventario completo.
+
+Ejecuta `node tests/analysis-smoke.mjs` para probar ambas vistas con el servidor de producción local en el puerto 4173. Los tres recorridos aceptan como primer argumento la URL de Vite o de AWS.
