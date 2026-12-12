@@ -1,0 +1,232 @@
+import Findings from "./views/Findings";
+import Compare from "./views/Compare";
+import Header from "./components/Header.jsx";
+import Toolbar from "./components/Toolbar.jsx";
+import Simulator from "./views/Simulator.jsx";
+import Inventory from "./views/Inventory.jsx";
+import ImportDialog from "./components/ImportDialog.jsx";
+import { useRef, useEffect, useState } from "react";
+import { sampleJoin } from "../shared/join.mjs";
+import { demo, solve, apps } from "../shared/engine.mjs";
+import { useVerification } from "./hooks/useVerification";
+import { useCurrency } from "./hooks/useCurrency";
+import { ShadowMap } from "./views/ShadowMap";
+import { Check } from "lucide-react";
+export default function App() {
+  const [en, setEn] = useState(localStorage.lang === "en"),
+    [budget, setBudget] = useState(0),
+    [min, setMin] = useState([0, 0, 0]),
+    [review, setReview] = useState(false),
+    [rows, setRows] = useState(demo),
+    [tab, setTab] = useState(0),
+    [modal, setModal] = useState(false),
+    [err, setError] = useState(false);
+  const dialog = useRef();
+  const t = (a, b) => (en ? b : a);
+
+  const [info, setInfo] = useState(sampleJoin),
+    [group, setGroup] = useState(true);
+  const { mx, setMX, fx, setFx, rate, unit, money, convert } = useCurrency();
+  const roles = [
+    t("Desarrollo", "Development"),
+    t("Diseño", "Design"),
+    t("Gestión", "Management"),
+  ];
+  const cols = [
+    t("Aplicación", "Application"),
+    t("Contratadas", "Purchased"),
+    t("Asignadas", "Assigned"),
+    t("Por revisar", "To review"),
+    t("Precio mensual (USD)", "Monthly price (USD)"),
+  ];
+  const shownCols = cols.map((c) => c.replace("USD", unit));
+  const [selected, setSelected] = useState(1);
+  const labels = [
+    t("Simulador", "Simulator"),
+    t("Inventario", "Inventory"),
+    t("Mapa de licencias", "License map"),
+    t("Hallazgos", "Findings"),
+    t("Comparador", "Compare"),
+  ];
+  const args = { rows, budget, review, min },
+    key = JSON.stringify(args);
+  const { best: b, next, free } = solve(args);
+  const need = b?.need || apps.map(() => 0);
+  const purchases = need.map((v, i) => Math.max(0, v - free[i]));
+  const plan = [
+    cols[0],
+    t("Disponibles", "Available"),
+    t("Necesarias", "Required"),
+    t("Reutilizar", "Reuse"),
+    t("Comprar", "Buy"),
+    t("Costo mensual (USD)", "Monthly cost (USD)").replace("USD", unit),
+  ];
+  const data = apps.map((a, i) => [
+    a,
+    free[i],
+    need[i],
+    need[i] - purchases[i],
+    purchases[i],
+    purchases[i] * rows[i][3],
+  ]);
+  const add = next
+    ? apps
+        .map((a, i) => [a, Math.max(0, next.need[i] - free[i])])
+        .filter((x) => x[1])
+        .map(([a, n]) => n + " × " + a)
+        .join(", ")
+    : "";
+  useEffect(() => {
+    localStorage.lang = document.documentElement.lang = en ? "en" : "es";
+  }, [en]);
+  const ok = useVerification(key, b);
+  function reset() {
+    setSelected(1);
+    setMin([0, 0, 0]);
+    setReview(false);
+    setBudget(0);
+  }
+  function popup(type) {
+    setError(false);
+    setModal(type);
+    dialog.current.showModal();
+  }
+  function nav(i) {
+    setTab(i);
+    window.scrollTo(0, 0);
+  }
+  return (
+    <>
+      <Header {...{ t, tab, nav, labels, unit, setMX, en, setEn }} />
+      <main className="wrap">
+        <Toolbar
+          {...{
+            t,
+            rows,
+            unit,
+            tab,
+            labels,
+            popup,
+            b,
+            shownCols,
+            convert,
+            plan,
+            data,
+            budget,
+            review,
+            roles,
+            mx,
+            rate,
+            fx,
+            setFx,
+          }}
+        />{" "}
+        {tab === 2 && (
+          <ShadowMap
+            {...{
+              selected,
+              t,
+              rows,
+              info,
+              roles,
+              b,
+              free,
+              money,
+              review,
+              setReview,
+              nav,
+            }}
+          />
+        )}
+        {tab === 3 && (
+          <Findings
+            {...{ t, rows, info, money, nav, setSelected, unit, convert }}
+          />
+        )}
+        {tab === 4 && (
+          <Compare
+            key={key}
+            {...{ t, roles, args, b, money, popup, convert, unit }}
+            apply={(x) => {
+              setBudget(x.budget);
+              setMin(x.min);
+              setReview(x.review);
+              nav(0);
+            }}
+          />
+        )}
+        {!tab && (
+          <Simulator
+            {...{
+              t,
+              b,
+              money,
+              roles,
+              reset,
+              budget,
+              setBudget,
+              popup,
+              min,
+              setMin,
+              review,
+              setReview,
+              next,
+              add,
+            }}
+          />
+        )}
+        {tab < 2 && (
+          <Inventory
+            {...{ t, tab, popup, b, shownCols, plan, rows, data, money }}
+          />
+        )}{" "}
+        <footer>
+          <span>
+            {ok ? <Check size={15} /> : null}
+            {ok === null
+              ? t("Calculando…", "Calculating…")
+              : ok
+                ? t(
+                    "Cálculo verificado en el servidor",
+                    "Calculation verified by server",
+                  )
+                : t(
+                    "Cálculo local sin verificar",
+                    "Unverified local calculation",
+                  )}
+          </span>
+          <button
+            onClick={() => {
+              nav(0);
+              setRows(demo);
+              setInfo(sampleJoin);
+              reset();
+            }}
+          >
+            {t("Restaurar datos de prueba", "Restore sample data")}
+          </button>
+        </footer>
+      </main>
+      <ImportDialog
+        {...{
+          dialog,
+          modal,
+          group,
+          setGroup,
+          t,
+          en,
+          cols,
+          roles,
+          err,
+          setError,
+          setRows,
+          setInfo,
+          reset,
+          nav,
+          setTab,
+          args,
+        }}
+      />{" "}
+    </>
+  );
+}

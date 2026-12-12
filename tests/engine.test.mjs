@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { solve, demo } from "./engine.mjs";
+import { solve, demo } from "../shared/engine.mjs";
 const run = (opts = {}) =>
   solve({ rows: demo, budget: 0, review: false, min: [0, 0, 0], ...opts });
 test("capacidad y valor mensual", () => {

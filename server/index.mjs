@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { solve } from "./engine.mjs";
+import { solve } from "../shared/engine.mjs";
 const assets = {
   "/": ["index.html", "text/html; charset=utf-8"],
   "/app.js": ["app.js", "text/javascript"],

@@ -1,5 +1,5 @@
 import http from "node:http";
-import { handler } from "./dist/index.mjs";
+import { handler } from "../dist/index.mjs";
 http
   .createServer(async (req, res) => {
     let body = "";

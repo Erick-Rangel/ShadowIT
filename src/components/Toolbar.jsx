@@ -1,0 +1,126 @@
+import { apps, demo } from "../../shared/engine.mjs";
+import { save } from "../csv.js";
+import { Database, Download, Upload } from "lucide-react";
+export default function Toolbar({
+  t,
+  rows,
+  unit,
+  tab,
+  labels,
+  popup,
+  b,
+  shownCols,
+  convert,
+  plan,
+  data,
+  budget,
+  review,
+  roles,
+  mx,
+  rate,
+  fx,
+  setFx,
+}) {
+  return (
+    <>
+      {" "}
+      <div className="title">
+        <div>
+          <small>
+            <Database size={14} />
+            {rows === demo
+              ? t("Datos de prueba", "Sample data")
+              : t("Datos importados", "Imported data")}{" "}
+            · {unit}
+          </small>
+          <h1>
+            {tab >= 2
+              ? labels[tab]
+              : tab
+                ? t("Inventario de licencias", "License inventory")
+                : t("Simulador de capacidad", "Capacity simulator")}
+          </h1>
+        </div>
+        <div className="actions">
+          <button className="btn" onClick={() => popup("csv")}>
+            <Upload />
+            {t("Importar CSV", "Import CSV")}
+          </button>
+          {tab < 3 && (
+            <button
+              className="btn dark"
+              disabled={tab !== 1 && !b}
+              onClick={() =>
+                tab === 1
+                  ? save(
+                      [
+                        shownCols,
+                        ...rows.map((r, i) => [
+                          apps[i],
+                          ...r.slice(0, 3),
+                          convert(r[3]),
+                        ]),
+                      ],
+                      "ShadowIT",
+                    )
+                  : save(
+                      [
+                        plan,
+                        ...data.map((r) => [
+                          ...r.slice(0, -1),
+                          convert(r.at(-1)),
+                        ]),
+                        [],
+                        [
+                          t(
+                            "Presupuesto mensual (USD)",
+                            "Monthly budget (USD)",
+                          ).replace("USD", unit),
+                          convert(budget),
+                        ],
+                        [
+                          t("Incluir pendientes", "Include pending"),
+                          review ? t("Sí", "Yes") : t("No", "No"),
+                        ],
+                        ...roles.map((x, i) => [x, b.roles[i]]),
+                        ...(mx ? [["1 USD / MXN", rate]] : []),
+                      ],
+                      "ShadowIT",
+                    )
+              }
+            >
+              <Download />
+              {tab === 1
+                ? t("Exportar CSV", "Export CSV")
+                : t("Descargar plan", "Download plan")}
+            </button>
+          )}
+        </div>
+      </div>
+      {mx && (
+        <div className="fx">
+          <label>
+            1 USD ={" "}
+            <input
+              aria-label={t("Tipo de cambio", "Exchange rate")}
+              type="number"
+              min="0.0001"
+              step="0.0001"
+              max="1000"
+              value={fx}
+              onChange={(e) => setFx(e.target.value)}
+              onBlur={() => setFx(String(rate))}
+            />{" "}
+            MXN
+          </label>
+          <span>
+            {t(
+              "Tipo de cambio manual. Ejemplo inicial de 18 MXN, sin cotización en vivo.",
+              "Manual exchange rate. Initial example of 18 MXN, no live quotes.",
+            )}
+          </span>
+        </div>
+      )}{" "}
+    </>
+  );
+}

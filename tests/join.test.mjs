@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import Papa from "papaparse";
-import { join, samples } from "./join.mjs";
-import { demo } from "./engine.mjs";
+import { join, samples } from "../shared/join.mjs";
+import { demo } from "../shared/engine.mjs";
 const run = (x) => join(x.map((r) => Papa.unparse(r)));
 test("plantillas y baja con inactividad sin duplicación", () => {
   for (const lang of [true, false]) {

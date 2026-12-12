@@ -1,14 +1,14 @@
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 import Papa from "papaparse";
-import { samples } from "./join.mjs";
+import { samples } from "../shared/join.mjs";
 const browser = await chromium.launch({ channel: "msedge" });
 try {
   const p = await browser.newPage({ viewport: { width: 1280, height: 920 } });
   p.setDefaultTimeout(6000);
   p.on("pageerror", console.error);
-  await p.goto(process.argv[2] || "http://127.0.0.1:4174");
-  await p.locator("nav button").last().click();
+  await p.goto(process.argv[2] || "http://127.0.0.1:4173");
+  await p.locator("nav button").nth(2).click();
   await p.getByText("Origen de las asignaciones", { exact: false }).waitFor();
   await p.screenshot({ path: "map.png" });
   await p.locator(".sources button").first().click();
@@ -35,7 +35,7 @@ try {
   await p.locator("select").last().selectOption("en");
   await p.locator("nav button").nth(1).click();
   assert.match(await p.locator("tbody tr").first().innerText(), /\$400/);
-  await p.locator("nav button").last().click();
+  await p.locator("nav button").nth(2).click();
   await p.setViewportSize({ width: 390, height: 844 });
   assert.equal(
     await p.evaluate(() => document.documentElement.scrollWidth),

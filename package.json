@@ -1,11 +1,11 @@
 {
-  "name": "hackaton-aws",
+  "name": "shadowit",
   "version": "1.0.0",
-  "main": "index.js",
   "scripts": {
-    "test": "node --test engine.test.mjs join.test.mjs",
-    "build": "node build.mjs",
-    "start": "node local.mjs"
+    "test": "node --test tests/engine.test.mjs tests/join.test.mjs tests/analysis.test.mjs",
+    "build": "vite build",
+    "start": "node server/local.mjs",
+    "dev": "vite"
   },
   "keywords": [],
   "author": "",
@@ -19,8 +19,10 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "esbuild": "^0.28.2",
+    "@vitejs/plugin-react": "^4.7.0",
     "playwright": "^1.66.0",
-    "prettier": "^3.10.2"
-  }
+    "prettier": "^3.10.2",
+    "vite": "^6.4.6"
+  },
+  "type": "module"
 }

@@ -1,111 +1,9 @@
-import React, { useState } from "react";
-import { Pause, Play, Download, Upload, ArrowRight } from "lucide-react";
-import { apps } from "./engine.mjs";
-import { samples, join } from "./join.mjs";
-import "./map.css";
-export function ImportGroup({ t, en, save, finish }) {
-  const [files, F] = useState([]),
-    [error, E] = useState(null);
-  const titles = [
-    t("Empleados", "Employees"),
-    t("Suscripciones", "Subscriptions"),
-    t("Uso", "Usage"),
-  ];
-  const reasons = {
-    header: t(
-      "Revisa los encabezados y las comas.",
-      "Check headers and commas.",
-    ),
-    duplicate: t("Registro duplicado.", "Duplicate entry."),
-    unknown: t(
-      "Empleado o aplicación sin correspondencia.",
-      "Unknown employee or application.",
-    ),
-    excess: t(
-      "Hay más asignaciones que licencias.",
-      "More assignments than seats.",
-    ),
-    missing: t(
-      "Incluye las seis aplicaciones.",
-      "Include all six applications.",
-    ),
-    value: t("Revisa los valores de esta fila.", "Check row values."),
-  };
-  async function combine() {
-    try {
-      finish(join(await Promise.all(files.map((f) => f.text()))));
-    } catch (e) {
-      E(
-        e.index === undefined
-          ? t("No se pudo leer el archivo.", "Could not read file.")
-          : titles[e.index] +
-              " · " +
-              t("fila ", "row ") +
-              e.line +
-              " · " +
-              reasons[e.message],
-      );
-    }
-  }
-  return (
-    <div className="group">
-      <p>
-        {t(
-          "Solo datos ficticios. Usa identificadores anónimos. Cada fila de uso representa una licencia asignada. Incluye todas las asignaciones.",
-          "Test data only. Use anonymous IDs. Each usage row represents one assigned seat. Include all assignments.",
-        )}
-      </p>
-      <p>
-        {t(
-          "Marca para revisión las bajas y las licencias con 90 días o más sin uso. Los identificadores permanecen en tu navegador.",
-          "Former staff and seats idle for 90 days or more are flagged for review. IDs stay in your browser.",
-        )}
-      </p>
-      {titles.map((x, i) => (
-        <div key={i} className="uploadrow">
-          <button
-            title={t("Descargar plantilla", "Download template")}
-            onClick={() => save(samples(en)[i], x)}
-          >
-            <Download size={15} />
-            {x}
-          </button>
-          <label>
-            <Upload size={14} />
-            {files[i]?.name || t("Elegir CSV", "Choose CSV")}
-            <input
-              type="file"
-              accept=".csv"
-              aria-label={x}
-              onChange={(e) => {
-                const f = e.target.files[0],
-                  copy = [...files];
-                copy[i] = f?.size <= 2000000 ? f : null;
-                F(copy);
-                E(
-                  f?.size > 2000000
-                    ? t("Máximo 2 MB por archivo", "Maximum 2 MB per file")
-                    : null,
-                );
-              }}
-            />
-          </label>
-        </div>
-      ))}
-      {error && <p role="alert">{error}</p>}
-      <button
-        className="btn dark"
-        disabled={files.filter(Boolean).length !== 3}
-        onClick={combine}
-      >
-        {t("Cruzar archivos", "Match files")}
-        <ArrowRight />
-      </button>
-    </div>
-  );
-}
+import { useState } from "react";
+import { Pause, Play, ArrowRight } from "lucide-react";
+import { apps } from "../../shared/engine.mjs";
 const links = [[0], [0, 2], [0, 1, 2], [1], [0, 1, 2], [1]];
 export function ShadowMap({
+  selected,
   t,
   rows,
   info,
@@ -114,11 +12,11 @@ export function ShadowMap({
   free,
   money,
   review,
-  R,
+  setReview,
   nav,
 }) {
-  const [idx, I] = useState(1),
-    [paused, P] = useState(
+  const [idx, setIndex] = useState(selected),
+    [paused, setPaused] = useState(
       () => matchMedia("(prefers-reduced-motion: reduce)").matches,
     );
   const detail = info?.details[idx],
@@ -136,7 +34,7 @@ export function ShadowMap({
         <section className={"flow " + (paused ? "paused" : "")}>
           <div className="line">
             <h2>{t("Licencias por perfil", "Seats by role")}</h2>
-            <button onClick={() => P(!paused)}>
+            <button onClick={() => setPaused(!paused)}>
               {paused ? <Play size={15} /> : <Pause size={15} />}
               {paused ? t("Reanudar", "Resume") : t("Pausar", "Pause")}
             </button>
@@ -178,7 +76,11 @@ export function ShadowMap({
             </svg>
             <div className="sources">
               {apps.map((a, i) => (
-                <button key={a} aria-pressed={idx === i} onClick={() => I(i)}>
+                <button
+                  key={a}
+                  aria-pressed={idx === i}
+                  onClick={() => setIndex(i)}
+                >
                   <i className={"logo c" + i}>{a[0]}</i>
                   {a}
                   <b>{b?.need[i] ?? "—"}</b>
@@ -221,7 +123,7 @@ export function ShadowMap({
             <input
               type="checkbox"
               checked={review}
-              onChange={(e) => R(e.target.checked)}
+              onChange={(e) => setReview(e.target.checked)}
             />
             {t(
               "Simular recuperación de pendientes",
@@ -268,7 +170,7 @@ export function ShadowMap({
                   <tr>
                     {[
                       t("Empleado", "Employee"),
-                      t("Días sin uso", "Days unused"),
+                      t("setRowsías sin uso", "Days unused"),
                       t("Estado", "Status"),
                       t("Fila de empleados", "Employee row"),
                       t("Fila de uso", "Usage row"),
