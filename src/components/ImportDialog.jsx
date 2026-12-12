@@ -1,5 +1,12 @@
 import { useRef } from "react";
-import { apps, demo, solve } from "../../shared/engine.mjs";
+import {
+  apps,
+  demo,
+  solve,
+  defaultMask,
+  maskOf,
+  nameOf,
+} from "../../shared/engine.mjs";
 import { save } from "../csv.js";
 import { X, Upload, Download } from "lucide-react";
 import Papa from "papaparse";
@@ -35,9 +42,10 @@ export default function ImportDialog({
       });
       if (
         parsed.errors.length ||
-        parsed.data.length !== 7 ||
+        parsed.data.length < 2 ||
+        parsed.data.length > 51 ||
         !["Aplicación", "Application"].includes(parsed.data[0][0]) ||
-        parsed.data[0].some(
+        parsed.data[0].slice(0, 5).some(
           (x, i) =>
             ![
               [
@@ -56,14 +64,25 @@ export default function ImportDialog({
               ],
             ].some((h) => h[i] === x),
         ) ||
-        parsed.data[0].length !== 5
+        ![5, 8].includes(parsed.data[0].length) ||
+        (parsed.data[0].length === 8 &&
+          ![
+            "Desarrollo,Diseño,Gestión",
+            "Development,Design,Management",
+          ].includes(parsed.data[0].slice(5).join(",")))
       )
         throw Error();
-      const input = apps.map((a) => {
-        const r = parsed.data.slice(1).find((r) => r[0] === a);
-        if (!r || r.length !== 5 || r.slice(1).some((x) => !/^\d+$/.test(x)))
+      const input = parsed.data.slice(1).map((r) => {
+        if (
+          r.length !== parsed.data[0].length ||
+          r.slice(1, 4).some((x) => !/^\d+$/.test(x)) ||
+          r.slice(5).some((x) => !["1", "0"].includes(x))
+        )
           throw Error();
-        return r.slice(1).map(Number);
+        const name = r[0].trim(),
+          mask =
+            r.length === 5 ? defaultMask(name) : +r[5] + 2 * r[6] + 4 * r[7];
+        return [...r.slice(1, 5).map(Number), name, mask];
       });
       solve({ ...args, rows: input });
       setInfo(null);
@@ -115,20 +134,30 @@ export default function ImportDialog({
         <>
           <p>
             {t(
-              "Importación en USD únicamente. Usa solo datos de prueba. Conserva los encabezados y las seis aplicaciones de la plantilla. Usa números enteros y precios mensuales positivos en USD.",
-              "USD imports only. Use test data only. Keep the headers and six apps in the template. Use whole numbers and positive monthly prices in USD.",
+              "Importación en USD únicamente. Usa solo datos de prueba. Incluye de 1 a 50 aplicaciones. Usa cantidades enteras, precios con hasta dos decimales y 1 o 0 para cada perfil.",
+              "USD imports only. Use test data only. Include 1 to 50 apps. Use whole counts, up to two decimal places for prices and 1 or 0 for each role.",
             )}
           </p>
           <p>
             {t(
-              "Por revisar es un subconjunto de Asignadas. Solo se envían cantidades y precios al servidor para el cálculo.",
-              "To review is a subset of Assigned. Only counts and prices are sent to the server for calculation.",
+              "Por revisar es un subconjunto de Asignadas. Solo se envían nombres de aplicaciones, perfiles, cantidades y precios al servidor para el cálculo.",
+              "To review is a subset of Assigned. Only app names, roles, counts and prices are sent to the server for calculation.",
             )}
           </p>
           <button
             className="btn"
             onClick={() =>
-              save([cols, ...demo.map((r, i) => [apps[i], ...r])], "ShadowIT")
+              save(
+                [
+                  [...cols, ...roles],
+                  ...demo.map((r, i) => [
+                    apps[i],
+                    ...r,
+                    ...roles.map((_, k) => Number(!!(maskOf(r, i) & (1 << k)))),
+                  ]),
+                ],
+                "ShadowIT",
+              )
             }
           >
             <Download />
@@ -159,13 +188,14 @@ export default function ImportDialog({
           {roles.map((r, i) => (
             <p key={r}>
               <b>{r}</b> ·{" "}
-              {
-                [
-                  "GitHub, Jira, Slack, Notion",
-                  "Figma, Adobe, Slack, Notion",
-                  "Jira, Slack, Notion",
-                ][i]
-              }
+              {args.rows
+                .map(nameOf)
+                .filter((_, j) => maskOf(args.rows[j], j) & (1 << i))
+                .join(", ") ||
+                t(
+                  "Sin aplicaciones · perfil excluido",
+                  "No apps · role excluded",
+                )}
             </p>
           ))}
           <p>

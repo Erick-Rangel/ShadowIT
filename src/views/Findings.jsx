@@ -14,6 +14,7 @@ export default function Findings({
 }) {
   const [filter, setFilter] = useState("all");
   const all = findings(rows, info);
+  const partial = !info || all.some((x) => x.reason === "unknown");
   const names = {
     all: t("Todas", "All"),
     former: t("Bajas", "Departures"),
@@ -95,17 +96,18 @@ export default function Findings({
           </button>
         </div>
         <div className="filters">
-          {(info ? ["all", "former", "idle"] : ["all", "unknown"]).map(
-            (key) => (
-              <button
-                key={key}
-                aria-pressed={filter === key}
-                onClick={() => setFilter(key)}
-              >
-                {names[key]}
-              </button>
-            ),
-          )}
+          {(info
+            ? ["all", "former", "idle", ...(partial ? ["unknown"] : [])]
+            : ["all", "unknown"]
+          ).map((key) => (
+            <button
+              key={key}
+              aria-pressed={filter === key}
+              onClick={() => setFilter(key)}
+            >
+              {names[key]}
+            </button>
+          ))}
         </div>
         {!shown.length ? (
           <p>

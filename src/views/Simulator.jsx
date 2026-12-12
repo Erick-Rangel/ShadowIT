@@ -100,8 +100,8 @@ export default function Simulator({
                 money(next.cost) +
                 t(" al mes en total.", " per month in total.")
               : t(
-                  "Se admiten hasta 50 personas. Revisa los mínimos.",
-                  "Up to 50 people. Check minimums.",
+                  "Hasta 50 personas. Revisa los mínimos y los perfiles con aplicaciones asignadas.",
+                  "Up to 50 people. Check minimums and roles with assigned apps.",
                 )}
           </p>
         </div>

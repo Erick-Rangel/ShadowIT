@@ -1,0 +1,183 @@
+.catalog,
+.capacity {
+  padding: 23px 26px;
+  margin-bottom: 20px;
+}
+.catalog .line .dark {
+  color: white;
+}
+.business,
+.fields,
+.checks,
+.readout {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.business {
+  margin-top: 22px;
+}
+.business div {
+  flex: 1 1 135px;
+  color: #53636e;
+  font-size: 13px;
+}
+.business b {
+  display: block;
+  font-size: 22px;
+  color: #163731;
+  margin-top: 6px;
+}
+.editor label {
+  display: block;
+  margin: 15px 0 6px;
+  font-weight: 550;
+}
+.fields label {
+  flex: 1 1 140px;
+}
+.editor input:not([type="checkbox"]) {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  border: 1px solid #b7c9c5;
+  border-radius: 7px;
+  font: inherit;
+  padding: 10px;
+  cursor: text;
+}
+.editor .checks {
+  margin-bottom: 15px;
+}
+.checks label {
+  margin: 0;
+}
+.editApp {
+  color: #097352;
+}
+.editor .erase {
+  color: #ae2222;
+}
+.canvas .sources span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.inspect h2 {
+  overflow-wrap: anywhere;
+}
+.readout {
+  justify-content: space-between;
+  font-size: 13px;
+  color: #4e6864;
+  margin: 18px 0;
+}
+.readout b {
+  color: #03694e;
+  font-size: 16px;
+}
+.plot {
+  position: relative;
+  height: 207px;
+  margin: 12px 35px 38px 32px;
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+.plot svg {
+  width: 100%;
+  height: 100%;
+}
+.plot i,
+.tick,
+.xlabel {
+  position: absolute;
+  font-size: 11px;
+  color: #4d6466;
+  pointer-events: none;
+}
+.tick {
+  right: calc(100% + 12px);
+  transform: translateY(-50%);
+}
+.xlabel {
+  top: 100%;
+  transform: translateX(-50%);
+}
+.plot i {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: #058562;
+  border: 2px solid white;
+  box-shadow: 0 0 0 3px #08865f33;
+}
+.capacity label {
+  font-size: 12px;
+  color: #556967;
+}
+.capacity input {
+  display: block;
+}
+.capacity .line {
+  flex-wrap: wrap;
+}
+.actions {
+  justify-content: flex-end;
+}
+.catalog + .table td,
+.catalog + .table th {
+  padding: 13px 10px;
+}
+.catalog + .table td:first-child,
+.catalog + .table th:first-child {
+  padding-left: 22px;
+}
+.catalog + .table td:nth-child(7) {
+  white-space: normal;
+  max-width: 170px;
+}
+.catalog + .table td:last-child {
+  position: sticky;
+  right: 0;
+  background: white;
+}
+.fields {
+  gap: 6px 18px;
+}
+@media (max-width: 1150px) {
+  .title {
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .actions {
+    justify-content: flex-start;
+  }
+}
+@media (max-width: 640px) {
+  .catalog,
+  .capacity {
+    padding: 18px;
+  }
+  .catalog .line {
+    flex-wrap: wrap;
+  }
+  .xlabel:nth-of-type(8),
+  .xlabel:nth-of-type(10) {
+    display: none;
+  }
+  .plot {
+    margin-right: 26px;
+  }
+  .actions .btn {
+    font-size: 11px;
+    padding: 9px;
+    gap: 5px;
+  }
+  .business div {
+    flex-basis: 110px;
+  }
+  .business b {
+    font-size: 18px;
+  }
+}

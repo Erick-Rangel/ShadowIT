@@ -1,8 +1,11 @@
-import { apps, demo } from "../../shared/engine.mjs";
+import { useState } from "react";
+import { FileText } from "lucide-react";
+import { nameOf, maskOf, demo } from "../../shared/engine.mjs";
 import { save } from "../csv.js";
 import { Database, Download, Upload } from "lucide-react";
 export default function Toolbar({
   scenarios,
+  report,
   t,
   rows,
   unit,
@@ -22,6 +25,19 @@ export default function Toolbar({
   fx,
   setFx,
 }) {
+  const [busy, setBusy] = useState(false);
+  async function pdf() {
+    setBusy(true);
+    try {
+      const { downloadReport } = await import("../report.js");
+      await downloadReport(report);
+    } catch (e) {
+      console.error(e);
+      alert(t("No se pudo generar el informe.", "Could not generate report."));
+    } finally {
+      setBusy(false);
+    }
+  }
   return (
     <>
       {" "}
@@ -48,6 +64,10 @@ export default function Toolbar({
             {t("Importar CSV", "Import CSV")}
           </button>
           {scenarios}
+          <button className="btn pdf" disabled={busy} onClick={pdf}>
+            <FileText />
+            {busy ? "…" : t("Informe PDF", "PDF report")}
+          </button>
           {tab < 3 && (
             <button
               className="btn dark"
@@ -56,11 +76,14 @@ export default function Toolbar({
                 tab === 1
                   ? save(
                       [
-                        shownCols,
+                        [...shownCols, ...roles],
                         ...rows.map((r, i) => [
-                          apps[i],
+                          nameOf(r, i),
                           ...r.slice(0, 3),
                           convert(r[3]),
+                          ...roles.map((_, k) =>
+                            Number(!!(maskOf(r, i) & (1 << k))),
+                          ),
                         ]),
                       ],
                       "ShadowIT",

@@ -35,6 +35,7 @@ export default function Controls({
         type="range"
         min="0"
         max="1000"
+        step="0.01"
         value={budget}
         onChange={(e) => setBudget(+e.target.value)}
         style={{ "--pc": budget / 10 + "%" }}

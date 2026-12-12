@@ -24,8 +24,8 @@ export function ImportGroup({ t, en, save, finish }) {
       "More assignments than seats.",
     ),
     missing: t(
-      "Incluye las seis aplicaciones.",
-      "Include all six applications.",
+      "Usa de 1 a 50 aplicaciones distintas.",
+      "Use 1 to 50 unique applications.",
     ),
     value: t("Revisa los valores de esta fila.", "Check row values."),
   };
@@ -55,7 +55,7 @@ export function ImportGroup({ t, en, save, finish }) {
       </p>
       <p>
         {t(
-          "Marca para revisión las bajas y las licencias con 90 días o más sin uso. Los identificadores permanecen en tu navegador.",
+          "Marca para revisión las bajas y las licencias con 90 días o más sin uso. Los identificadores de empleados permanecen en tu navegador.",
           "Former staff and seats idle for 90 days or more are flagged for review. IDs stay in your browser.",
         )}
       </p>
@@ -82,7 +82,7 @@ export function ImportGroup({ t, en, save, finish }) {
                 setFiles(copy);
                 setError(
                   f?.size > 2000000
-                    ? t("setMináximo 2 MB por archivo", "Maximum 2 MB per file")
+                    ? t("Máximo 2 MB por archivo", "Maximum 2 MB per file")
                     : null,
                 );
               }}

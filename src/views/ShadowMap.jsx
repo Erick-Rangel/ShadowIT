@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Pause, Play, ArrowRight } from "lucide-react";
-import { apps } from "../../shared/engine.mjs";
-const links = [[0], [0, 2], [0, 1, 2], [1], [0, 1, 2], [1]];
+import { nameOf, maskOf } from "../../shared/engine.mjs";
+
 export function ShadowMap({
   selected,
   t,
@@ -15,7 +15,11 @@ export function ShadowMap({
   setReview,
   nav,
 }) {
-  const [idx, setIndex] = useState(selected),
+  const apps = rows.map(nameOf);
+  const links = rows.map((r, i) =>
+    [0, 1, 2].filter((k) => maskOf(r, i) & (1 << k)),
+  );
+  const [idx, setIndex] = useState(Math.min(selected, rows.length - 1)),
     [paused, setPaused] = useState(
       () => matchMedia("(prefers-reduced-motion: reduce)").matches,
     );
@@ -39,7 +43,10 @@ export function ShadowMap({
               {paused ? t("Reanudar", "Resume") : t("Pausar", "Pause")}
             </button>
           </div>
-          <div className="canvas">
+          <div
+            className="canvas"
+            style={{ height: Math.max(360, rows.length * 52) }}
+          >
             <svg
               viewBox="0 0 300 360"
               preserveAspectRatio="none"
@@ -47,7 +54,7 @@ export function ShadowMap({
             >
               {links.flatMap((rs, i) =>
                 rs.map((r) => {
-                  const y = 30 + i * 60,
+                  const y = ((i + 0.5) * 360) / rows.length,
                     z = 60 + r * 120;
                   const path =
                     "M0 " + y + " C130 " + y + " 170 " + z + " 300 " + z;
@@ -82,7 +89,7 @@ export function ShadowMap({
                   onClick={() => setIndex(i)}
                 >
                   <i className={"logo c" + i}>{a[0]}</i>
-                  {a}
+                  <span title={a}>{a}</span>
                   <b>{b?.need[i] ?? "—"}</b>
                 </button>
               ))}
@@ -170,7 +177,7 @@ export function ShadowMap({
                   <tr>
                     {[
                       t("Empleado", "Employee"),
-                      t("setRowsías sin uso", "Days unused"),
+                      t("Días sin uso", "Days unused"),
                       t("Estado", "Status"),
                       t("Fila de empleados", "Employee row"),
                       t("Fila de uso", "Usage row"),

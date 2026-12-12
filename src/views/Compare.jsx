@@ -180,8 +180,8 @@ export default function Compare({
                 "B requires a monthly budget of ",
               ) + money(next.cost)
             : t(
-                "Los mínimos de B exceden el límite de 50 personas.",
-                "B exceeds the 50-person limit.",
+                "Revisa los perfiles con aplicaciones y el límite de 50 personas de B.",
+                "Check B’s roles with apps and the 50-person limit.",
               )
           : !b
             ? t(

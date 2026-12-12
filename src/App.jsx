@@ -1,3 +1,5 @@
+import CapacityChart from "./components/CapacityChart";
+import "./styles/expansion.css";
 import Findings from "./views/Findings";
 import Compare from "./views/Compare";
 import Header from "./components/Header.jsx";
@@ -7,7 +9,7 @@ import Inventory from "./views/Inventory.jsx";
 import ImportDialog from "./components/ImportDialog.jsx";
 import { useRef, useEffect, useState } from "react";
 import { sampleJoin } from "../shared/join.mjs";
-import { demo, solve, apps } from "../shared/engine.mjs";
+import { demo, solve, nameOf } from "../shared/engine.mjs";
 import { useVerification } from "./hooks/useVerification";
 import { useCurrency } from "./hooks/useCurrency";
 import { ShadowMap } from "./views/ShadowMap";
@@ -51,7 +53,8 @@ export default function App() {
   ];
   const args = { rows, budget, review, min },
     key = JSON.stringify(args);
-  const { best: b, next, free } = solve(args);
+  const apps = rows.map(nameOf);
+  const { best: b, next, free, curve } = solve(args);
   const [draft, setDraft] = useState(null);
   const alt = draft?.key === key ? draft.alt : { ...args, review: !review };
   function setAlt(value) {
@@ -62,7 +65,7 @@ export default function App() {
       sample && JSON.stringify(rows) === JSON.stringify(demo) ? demo : rows;
     setRows(source);
     setInfo(source === demo ? sampleJoin : null);
-    setSelected(1);
+    setSelected(0);
     setMin(current.min);
     setReview(current.review);
     setBudget(current.budget);
@@ -108,7 +111,7 @@ export default function App() {
   const ok = useVerification(key, b);
   function reset() {
     setDraft(null);
-    setSelected(1);
+    setSelected(0);
     setMin([0, 0, 0]);
     setReview(false);
     setBudget(0);
@@ -127,6 +130,7 @@ export default function App() {
       <Header {...{ t, tab, nav, labels, unit, setMX, en, setEn }} />
       <main className="wrap">
         <Toolbar
+          report={{ args, alt, unit, rate, t, money, roles, en, info }}
           scenarios={
             <Scenarios {...{ args, alt, unit, rate, t, en, restore }} />
           }
@@ -207,9 +211,28 @@ export default function App() {
             }}
           />
         )}
+        {!tab && (
+          <CapacityChart
+            {...{ curve, budget, setBudget, t, money, unit, roles }}
+          />
+        )}
         {tab < 2 && (
           <Inventory
-            {...{ t, tab, popup, b, shownCols, plan, rows, data, money }}
+            {...{
+              roles,
+              setRows,
+              setInfo,
+              setSelected,
+              t,
+              tab,
+              popup,
+              b,
+              shownCols,
+              plan,
+              rows,
+              data,
+              money,
+            }}
           />
         )}{" "}
         <footer>

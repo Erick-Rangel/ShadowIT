@@ -48,7 +48,11 @@ export default defineConfig({
   build: {
     assetsInlineLimit: 100000,
     rollupOptions: {
-      output: { entryFileNames: "app.js", assetFileNames: "app[extname]" },
+      output: {
+        chunkFileNames: "[name].js",
+        entryFileNames: "app.js",
+        assetFileNames: "app[extname]",
+      },
     },
   },
 });

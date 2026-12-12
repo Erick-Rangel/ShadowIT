@@ -10,7 +10,7 @@ aws cloudformation deploy --stack-name $stack --template-file infra/stack.yml --
 if($LASTEXITCODE){throw 'Error de infraestructura'}
 $outputs=aws cloudformation describe-stacks --stack-name $stack --query 'Stacks[0].Outputs' | ConvertFrom-Json
 $name=($outputs | Where-Object OutputKey -eq Function).OutputValue
-Compress-Archive -Path dist/index.html,dist/index.mjs,dist/engine.mjs,dist/scenarios.mjs,dist/aws-store.mjs,dist/app.css,dist/app.js -DestinationPath app.zip -Force
+Compress-Archive -Path dist/index.html,dist/index.mjs,dist/engine.mjs,dist/scenarios.mjs,dist/aws-store.mjs,dist/app.css,dist/app.js,dist/report.js -DestinationPath app.zip -Force
 aws lambda update-function-code --function-name $name --zip-file fileb://app.zip --query LastUpdateStatus
 if($LASTEXITCODE){throw 'Error de publicación'}
 aws lambda wait function-updated --function-name $name
