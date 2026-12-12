@@ -1,19 +1,22 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { readFileSync, writeFileSync, copyFileSync } from "node:fs";
-import { handler } from "./server/index.mjs";
+import { pathToFileURL } from "node:url";
 export default defineConfig({
   plugins: [
     react(),
     {
       name: "shadowit",
       configureServer(server) {
-        server.middlewares.use("/api/solve", async (req, res) => {
+        server.middlewares.use("/api", async (req, res) => {
           let body = "";
           for await (const chunk of req) body += chunk;
+          const { handler } = await import(
+            pathToFileURL("server/index.mjs").href
+          );
           const r = await handler({
             httpMethod: req.method,
-            path: "/api/solve",
+            path: "/api" + req.url.split("?")[0],
             body,
           });
           res.writeHead(r.statusCode, r.headers);
@@ -22,6 +25,15 @@ export default defineConfig({
       },
       // Lambda recibe un paquete plano con los mismos módulos usados por la web.
       writeBundle() {
+        for (const module of ["aws-store", "scenarios"]) {
+          writeFileSync(
+            "dist/" + module + ".mjs",
+            readFileSync("server/" + module + ".mjs", "utf8").replace(
+              "../shared/engine.mjs",
+              "./engine.mjs",
+            ),
+          );
+        }
         copyFileSync("shared/engine.mjs", "dist/engine.mjs");
         writeFileSync(
           "dist/index.mjs",

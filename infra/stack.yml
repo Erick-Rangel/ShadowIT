@@ -1,12 +1,76 @@
-Description: ShadowIT public demo using a single stateless Node service for UI and calculations
+Description: ShadowIT - simulador y escenarios temporales con inventarios agregados privados
 Metadata:
   AWSToolsMetrics: {AWSAgentToolkit: aws-cloudformation@3.0.0}
 Resources:
+  Inventories:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Metadata:
+      com.aws.cloudformation.Context: {why: Inventarios agregados por escenario, must: Sin acceso publico ni CSV originales}
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault: {SSEAlgorithm: AES256}
+      # Objetos temporales con claves únicas. Evitamos versiones antiguas al borrar.
+      LifecycleConfiguration:
+        Rules:
+          - Id: Caducidad
+            Status: Enabled
+            ExpirationInDays: 30
+  SecureBucket:
+    Type: AWS::S3::BucketPolicy
+    Metadata:
+      com.aws.cloudformation.Context: {why: Proteger transporte, must: Exigir HTTPS}
+    Properties:
+      Bucket: !Ref Inventories
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Deny
+            Principal: '*'
+            Action: 's3:*'
+            Resource:
+              - !GetAtt Inventories.Arn
+              - !Sub '${Inventories.Arn}/*'
+            Condition:
+              Bool: {'aws:SecureTransport': 'false'}
+  Scenarios:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Metadata:
+      com.aws.cloudformation.Context: {why: Escenarios por navegador, must: Pago por uso y caducidad}
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - {AttributeName: owner, AttributeType: S}
+        - {AttributeName: id, AttributeType: S}
+      KeySchema:
+        - {AttributeName: owner, KeyType: HASH}
+        - {AttributeName: id, KeyType: RANGE}
+      TimeToLiveSpecification: {AttributeName: expiresAt, Enabled: true}
   Role:
     Type: AWS::IAM::Role
     Metadata:
-      com.aws.cloudformation.Context: {why: Isolate execution, must: Allow only Lambda}
+      com.aws.cloudformation.Context: {why: Acceso de Lambda, must: Solo tabla y prefijo propios}
     Properties:
+      Policies:
+        - PolicyName: Escenarios
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: ['s3:GetObject','s3:PutObject','s3:DeleteObject']
+                Resource: !Sub '${Inventories.Arn}/scenarios/*'
+              - Effect: Allow
+                Action: ['dynamodb:PutItem','dynamodb:GetItem','dynamodb:Query','dynamodb:DeleteItem']
+                Resource: !GetAtt Scenarios.Arn
       AssumeRolePolicyDocument:
         Version: '2012-10-17'
         Statement:
@@ -16,13 +80,17 @@ Resources:
   App:
     Type: AWS::Lambda::Function
     Metadata:
-      com.aws.cloudformation.Context: {why: Stateless optimizer, must: Publish zip after stack creation}
+      com.aws.cloudformation.Context: {why: Motor y persistencia temporal, must: Publicar el paquete tras crear el entorno}
     Properties:
       Runtime: nodejs22.x
       Role: !GetAtt Role.Arn
       Handler: index.handler
       MemorySize: 256
-      Timeout: 5
+      Timeout: 10
+      Environment:
+        Variables:
+          SCENARIO_BUCKET: !Ref Inventories
+          SCENARIO_TABLE: !Ref Scenarios
       Code:
         ZipFile: |
           exports.handler=async()=>({statusCode:200,headers:{"content-type":"text/html; charset=utf-8"},body:"<h1>ShadowIT</h1>Servicio disponible"})

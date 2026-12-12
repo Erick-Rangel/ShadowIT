@@ -2,6 +2,7 @@ import { apps, demo } from "../../shared/engine.mjs";
 import { save } from "../csv.js";
 import { Database, Download, Upload } from "lucide-react";
 export default function Toolbar({
+  scenarios,
   t,
   rows,
   unit,
@@ -46,6 +47,7 @@ export default function Toolbar({
             <Upload />
             {t("Importar CSV", "Import CSV")}
           </button>
+          {scenarios}
           {tab < 3 && (
             <button
               className="btn dark"

@@ -12,6 +12,7 @@ import { useVerification } from "./hooks/useVerification";
 import { useCurrency } from "./hooks/useCurrency";
 import { ShadowMap } from "./views/ShadowMap";
 import { Check } from "lucide-react";
+import Scenarios from "./components/Scenarios";
 export default function App() {
   const [en, setEn] = useState(localStorage.lang === "en"),
     [budget, setBudget] = useState(0),
@@ -51,6 +52,31 @@ export default function App() {
   const args = { rows, budget, review, min },
     key = JSON.stringify(args);
   const { best: b, next, free } = solve(args);
+  const [draft, setDraft] = useState(null);
+  const alt = draft?.key === key ? draft.alt : { ...args, review: !review };
+  function setAlt(value) {
+    setDraft({ key, alt: typeof value === "function" ? value(alt) : value });
+  }
+  function restore({ sample, rows, current, alternative, unit, rate }) {
+    const source =
+      sample && JSON.stringify(rows) === JSON.stringify(demo) ? demo : rows;
+    setRows(source);
+    setInfo(source === demo ? sampleJoin : null);
+    setSelected(1);
+    setMin(current.min);
+    setReview(current.review);
+    setBudget(current.budget);
+    setMX(unit === "MXN");
+    setFx(String(rate));
+    const restoredKey = JSON.stringify({
+      rows: source,
+      budget: current.budget,
+      review: current.review,
+      min: current.min,
+    });
+    setDraft({ key: restoredKey, alt: { ...alternative, rows: source } });
+    nav(4);
+  }
   const need = b?.need || apps.map(() => 0);
   const purchases = need.map((v, i) => Math.max(0, v - free[i]));
   const plan = [
@@ -81,6 +107,7 @@ export default function App() {
   }, [en]);
   const ok = useVerification(key, b);
   function reset() {
+    setDraft(null);
     setSelected(1);
     setMin([0, 0, 0]);
     setReview(false);
@@ -100,6 +127,9 @@ export default function App() {
       <Header {...{ t, tab, nav, labels, unit, setMX, en, setEn }} />
       <main className="wrap">
         <Toolbar
+          scenarios={
+            <Scenarios {...{ args, alt, unit, rate, t, en, restore }} />
+          }
           {...{
             t,
             rows,
@@ -146,6 +176,8 @@ export default function App() {
         {tab === 4 && (
           <Compare
             key={key}
+            alt={alt}
+            setAlt={setAlt}
             {...{ t, roles, args, b, money, popup, convert, unit }}
             apply={(x) => {
               setBudget(x.budget);

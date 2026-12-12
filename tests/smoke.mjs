@@ -20,7 +20,7 @@ try {
   await p.locator(".actions button").first().click();
   await p.getByText("Consolidated", { exact: true }).click();
   const download = p.waitForEvent("download");
-  await p.locator("dialog .btn").first().click();
+  await p.locator("dialog[open] .btn").first().click();
   await p
     .locator("input[type=file]")
     .setInputFiles(await (await download).path());
@@ -39,3 +39,4 @@ try {
 } finally {
   await browser.close();
 }
+

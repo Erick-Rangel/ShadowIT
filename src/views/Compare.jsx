@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { Download, ArrowRight } from "lucide-react";
 import { solve } from "../../shared/engine.mjs";
 import { outcome } from "../../shared/analysis.mjs";
@@ -15,8 +14,9 @@ export default function Compare({
   convert,
   unit,
   apply,
+  alt,
+  setAlt,
 }) {
-  const [alt, setAlt] = useState(() => ({ ...args, review: !args.review }));
   const change = (field) => (value) =>
     setAlt((old) => ({ ...old, [field]: value }));
   const { best: c, next } = solve(alt);
@@ -189,8 +189,8 @@ export default function Compare({
                 "A is infeasible under its current constraints.",
               )
             : t(
-                "B empieza con la opción de recuperación invertida. Los cambios son temporales hasta aplicar B. Los costos corresponden al equipo completo de cada escenario.",
-                "B starts with the opposite recovery setting. Changes are temporary until you apply B. Costs reflect each entire team.",
+                "Guarda ambos escenarios para volver a compararlos. Si cambias las condiciones de A, B se reinicia con la recuperación invertida.",
+                "Save both scenarios to compare them again. Changing A resets B with the opposite recovery setting.",
               )}
       </div>
     </>

@@ -1,0 +1,63 @@
+.actions {
+  flex-wrap: wrap;
+}
+.libraryBox {
+  width: 520px;
+  max-height: 88vh;
+}
+.libraryBox form {
+  padding: 16px;
+  background: #eff6f3;
+  border-radius: 12px;
+}
+.libraryBox form > div,
+.saved {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.libraryBox form > div {
+  margin-top: 10px;
+}
+.libraryBox input {
+  padding: 12px;
+  border: 1px solid #cbd9d5;
+  border-radius: 9px;
+  font: inherit;
+  min-width: 0;
+  flex: 1 1 185px;
+  cursor: text;
+}
+.libraryBox .btn {
+  margin: 0;
+}
+.libraryBox [role="status"],
+.saved button {
+  color: #08765c;
+}
+.saved {
+  border-top: 1px solid #dbe5df;
+  margin-top: 14px;
+  padding-top: 14px;
+}
+.saved > div {
+  margin-right: auto;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.saved small {
+  margin-top: 5px;
+}
+.saved .erase {
+  color: #a02d19;
+}
+.libraryBox p {
+  font-size: 13px;
+}
+@media (max-width: 1050px) {
+  .title {
+    flex-wrap: wrap;
+    gap: 15px;
+  }
+}
