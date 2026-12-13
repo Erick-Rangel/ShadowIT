@@ -4,7 +4,7 @@ import { save } from "../csv";
 import { Download } from "lucide-react";
 import "../styles/recovery.css";
 
-export default function Recovery({ alt, t, money, unit, convert }) {
+export default function Recovery({ tour, alt, t, money, unit, convert }) {
   const [selected, setSelected] = useState(null);
   const result = recovery(alt, selected);
   if (!result?.details.length) return null;
@@ -24,7 +24,10 @@ export default function Recovery({ alt, t, money, unit, convert }) {
     save(
       [
         [title, unit],
-        [t("Presupuesto de B", "B budget"), convert(alt.budget)],
+        [
+          tour ? t("Presupuesto", "Budget") : t("Presupuesto de B", "B budget"),
+          convert(alt.budget),
+        ],
         [t("Capacidad simulada", "Simulated capacity"), now ?? "-"],
         [cost, convert(after)],
         [
@@ -47,10 +50,15 @@ export default function Recovery({ alt, t, money, unit, convert }) {
         </button>
       </div>
       <p>
-        {t(
-          "Con el presupuesto y los mínimos de B, prueba qué licencias podrías reasignar. Esta prueba no modifica A ni B.",
-          "Keep B’s budget and minimums and test which seats you could reuse. This trial leaves A and B unchanged.",
-        )}
+        {tour
+          ? t(
+              "Mueve los controles para probar otras combinaciones. El inventario original se conserva.",
+              "Move the sliders to try other combinations. Your original inventory stays unchanged.",
+            )
+          : t(
+              "Con el presupuesto y los mínimos de B, prueba qué licencias podrías reasignar. Esta prueba no modifica A ni B.",
+              "Keep B’s budget and minimums and test which seats you could reuse. This trial leaves A and B unchanged.",
+            )}
       </p>
       <div className="recoveryStats" aria-live="polite">
         <div>

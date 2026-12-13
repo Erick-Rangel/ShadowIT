@@ -6,6 +6,7 @@ export default function Findings({
   t,
   rows,
   info,
+  tour,
   nav,
   setSelected,
   money,
@@ -65,7 +66,9 @@ export default function Findings({
             )}
           </p>
           <button onClick={() => nav(4)}>
-            {t("Comparar escenarios", "Compare scenarios")}
+            {tour
+              ? t("Simular recuperación", "Simulate recovery")
+              : t("Comparar escenarios", "Compare scenarios")}
             <ArrowRight size={16} />
           </button>
         </div>

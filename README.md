@@ -1,35 +1,53 @@
 # ShadowIT
 
-**¿Cuántas personas puede incorporar tu empresa sin comprar más licencias de software?**
+[English](README.en.md) · [Recorrido para el jurado](https://p4ldl65le0.execute-api.us-east-2.amazonaws.com/?tour=1) · [Abrir simulador](https://p4ldl65le0.execute-api.us-east-2.amazonaws.com/) · [Guía técnica](docs/guia.md)
 
-[**Probar la aplicación en AWS**](https://p4ldl65le0.execute-api.us-east-2.amazonaws.com) · [Guía técnica y datos de prueba](docs/guia.md)
+**¿Pueden empezar 14 personas el lunes sin ampliar el presupuesto de software?**
 
-**Hackathon Código Facilito · Reto 2 — Inteligencia de datos**
+ShadowIT cruza empleados, suscripciones y uso para identificar licencias que conviene revisar. Después simula cuántas personas pueden incorporarse según su perfil. Proyecto para el reto 2 de Código Facilito, Inteligencia de datos.
 
-ShadowIT cruza empleados, suscripciones y uso de software para detectar licencias que conviene revisar. Calcula cuántas personas de desarrollo, diseño y gestión pueden incorporarse con el presupuesto disponible. Permite comparar alternativas antes de decidir qué comprar o reasignar.
+## Prueba la decisión en cuatro pasos
 
-## Prueba la demo en un minuto
+1. **Mapa.** Selecciona Adobe para ver qué perfiles lo necesitan. La empresa ficticia tiene 80 empleados y seis aplicaciones.
+2. **Hallazgos.** Revisa 11 licencias con un valor mensual de 219 USD. Comprueba las bajas y la inactividad antes de actuar.
+3. **Recuperación.** Pulsa **Probar sin recuperar** y luego **Usar sugerencia**. Reutilizar una licencia de Jira y dos de Adobe eleva la capacidad de 11 a 14. Esto permitiría evitar compras adicionales por 30 USD al mes. La factura actual se mantiene.
+4. **Escala.** Elige un ejemplo de la tabla. Descarga sus tres archivos en USD, sal del recorrido e impórtalos juntos para reproducir el resultado.
 
-1. Abre **Hallazgos**. El ejemplo identifica 11 licencias por revisar con un valor mensual de 219 USD. En el detector de sobrecostos, compara las 100 licencias de Slack con el plan Pro anual. La diferencia mensual es de 75 USD. No sumes ambos importes porque pueden incluir las mismas licencias.
-2. Abre **Comparador**. Con presupuesto adicional de 0 USD, la capacidad pasa de 11 a 14 personas al simular la recuperación. En **Recuperación selectiva**, pulsa **Probar sin recuperar** y luego **Usar sugerencia**. Con una licencia de Jira y dos de Adobe se alcanza esa misma capacidad.
-3. En **Inventario** agrega Zendesk u otra herramienta. Crea un perfil de Soporte técnico con Slack y Zendesk. Prueba hasta 20 perfiles, ajusta sus mínimos en el comparador y revisa el gasto. La aplicación avisa cuando la capacidad es estimada.
-4. Explora la gráfica del simulador y pulsa **Informe PDF** para descargar la comparación, el inventario y la revisión de precios.
-5. Ajusta el presupuesto y los mínimos por perfil. Abre **Escenarios** y guarda la comparación. Puedes recuperarla en el mismo navegador durante 30 días.
+![Mapa de licencias y perfiles](docs/capturas/mapa.jpg)
 
-6. Abre **Asistente** y pregunta «¿Puedo contratar 5 desarrolladores y 3 diseñadores con 100 USD?». Envía la propuesta al comparador como alternativa B. En el plan de acciones, aprueba una revisión y registra la reducción mensual comprobada.
+![Tres licencias seleccionadas permiten incorporar a 14 personas](docs/capturas/plan.jpg)
 
-La demo usa datos ficticios. No modifica suscripciones reales. El valor revisable no equivale a una reducción de la factura. La interfaz funciona en español e inglés con USD o MXN a una tasa manual.
+## Pruebas con datos ficticios
+
+| Personas | Asignaciones | Gasto mensual (USD) | Licencias por revisar | Valor mensual (USD) |
+|---:|---:|---:|---:|---:|
+| 1 | 3 | 50 | 1 | 24 |
+| 20 | 60 | 560 | 5 | 48 |
+| 200 | 600 | 5600 | 23 | 228 |
+
+Para independientes, el caso útil es revisar suscripciones sin uso antes de renovar. Los equipos pueden comparar escenarios, definir hasta 20 perfiles y exportar un PDF. La simulación no modifica cuentas de proveedores. La vista inicia en USD en ambos idiomas y permite cambiar a MXN con tasa manual.
+
+## Arquitectura en AWS
+
+```mermaid
+flowchart TD
+    CSV["Tres archivos CSV"] --> UI["React + Vite"]
+    UI -->|Exportación local| PDF["PDF / CSV"]
+    UI <-->|HTTPS| API["Amazon API Gateway"]
+    API <--> L["AWS Lambda · Node.js 22"]
+    L --> M["Motor de cálculo compartido"]
+    L <--> S["Amazon S3 · Inventario agregado"]
+    L <--> D["DynamoDB · Escenarios y acciones"]
+```
+
+[CloudFormation](infra/stack.yml) define la infraestructura. Lambda sirve la web y verifica los cálculos. El navegador cruza los archivos originales y envía a la API nombres de aplicaciones, totales, precios y restricciones. Al guardar un escenario se escribe en S3 y DynamoDB. Puedes recuperarlo durante 30 días desde el mismo navegador. Usa datos ficticios en la demo pública.
 
 ## Ejecutar en local
 
-Con Node.js 20 o 22 y npm, ejecuta desde la raíz del repositorio.
+Usa Node.js 22 y npm. Abre la URL que indique Vite.
 
 ```sh
 npm ci
+npm test
 npm run dev
 ```
-
-Abre la URL que muestra Vite. Ejecuta `npm test` para probar el motor.
-
-**Tecnologías** · React, Vite, JavaScript y Node.js. AWS Lambda y API Gateway sirven la web y verifican los cálculos. S3 almacena inventarios agregados y DynamoDB guarda los escenarios. CloudFormation define el despliegue.
-

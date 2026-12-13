@@ -13,6 +13,7 @@ export function ShadowMap({
   money,
   review,
   setReview,
+  tour,
   nav,
 }) {
   const apps = rows.map(nameOf);
@@ -157,7 +158,9 @@ export function ShadowMap({
             </>
           )}
           <button className="btn dark" onClick={() => nav(0)}>
-            {t("Ajustar presupuesto", "Adjust budget")}
+            {tour
+              ? t("Simular recuperación", "Simulate recovery")
+              : t("Ajustar presupuesto", "Adjust budget")}
             <ArrowRight />
           </button>
         </aside>

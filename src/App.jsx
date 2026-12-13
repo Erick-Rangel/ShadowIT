@@ -1,3 +1,4 @@
+import Tour from "./components/Tour.jsx";
 import Assistant from "./views/Assistant";
 import { reconcile } from "../shared/actions.mjs";
 import Prices from "./components/Prices";
@@ -159,6 +160,11 @@ export default function App() {
       <Header {...{ t, tab, nav, labels, unit, setMX, en, setEn }} />
       <main className="wrap">
         <Toolbar
+          tour={
+            <Tour
+              {...{ t, unit, money, convert, roles, en, setEn, mx, setMX }}
+            />
+          }
           estimated={estimated}
           report={{
             progress,

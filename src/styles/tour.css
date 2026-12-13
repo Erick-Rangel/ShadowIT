@@ -1,0 +1,144 @@
+.titleMeta,
+.tourTop,
+.tourBottom,
+.tourStart,
+.caseButtons,
+.tourTop button,
+.tourBottom button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.titleMeta,
+.caseButtons {
+  flex-wrap: wrap;
+}
+.tourStart,
+.tourTop button,
+.tourBottom button:not(.dark) {
+  background: #e2f6ed;
+  color: #08674e;
+  border: 0;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 650;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+.tourStart:hover,
+.tourTop button:hover {
+  background: #bcf2db;
+}
+body:has(.tour[open]) {
+  overflow: hidden;
+}
+dialog.tour {
+  width: min(1090px, 96vw);
+  max-width: 96vw;
+  height: min(850px, 94dvh);
+  max-height: 94dvh;
+  padding: 0;
+  overflow: hidden;
+  background: #f5f7f8;
+  text-align: left;
+  margin: auto;
+}
+.tour[open] {
+  display: flex;
+  flex-direction: column;
+}
+.tourTop,
+.tourBottom {
+  background: white;
+  padding: 12px 24px;
+  justify-content: space-between;
+  flex: none;
+  font-size: 14px;
+}
+.tourTop b {
+  margin-right: auto;
+}
+.tourProgress {
+  background: #dde7e5;
+  height: 4px;
+  flex: none;
+}
+.tourProgress div {
+  height: 100%;
+  background: #0c926c;
+}
+.tourBody {
+  padding: 22px;
+  overflow: auto;
+  min-height: 0;
+  flex: 1;
+  outline: none;
+}
+.tourBody > div:first-child h2 {
+  margin: 0;
+  font-size: clamp(20px, 3vw, 27px);
+}
+.tourBody > div:first-child p,
+.audience p {
+  line-height: 1.55;
+  font-size: 15px;
+  color: #455767;
+  margin: 8px 0 18px;
+}
+.tour .btn {
+  margin: 0;
+}
+.tourBottom button:disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+.audience {
+  padding: 24px;
+}
+.caseButtons .btn[aria-pressed="true"] {
+  background: #122939;
+  color: white;
+}
+.caseStats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin: 24px 0;
+  font-size: 13px;
+}
+.caseStats div {
+  background: #eff7f5;
+  padding: 16px;
+  border-radius: 12px;
+}
+.caseStats strong {
+  display: block;
+  font-size: 23px;
+  margin-top: 10px;
+}
+@media (max-width: 700px) {
+  .tourTop,
+  .tourBottom,
+  .tourBody,
+  .audience {
+    padding: 12px;
+  }
+  .tourTop,
+  .tourBottom {
+    font-size: 12px;
+    gap: 5px;
+  }
+  .tourTop button,
+  .tourBottom button:not(.dark) {
+    padding: 7px;
+  }
+  .caseStats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .caseStats div {
+    padding: 9px;
+  }
+  .caseStats strong {
+    font-size: 18px;
+  }
+}

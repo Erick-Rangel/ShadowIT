@@ -45,7 +45,7 @@ export default function Controls({
         <span>{money(1000)}</span>
       </div>
       <div className="line">
-        <strong>{t("setMinínimo por perfil", "Minimum by role")}</strong>
+        <strong>{t("Mínimo por perfil", "Minimum by role")}</strong>
         <button onClick={() => popup("info")} aria-label={t("Reglas", "Rules")}>
           <Info size={16} />
         </button>

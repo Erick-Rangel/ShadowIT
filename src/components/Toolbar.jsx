@@ -4,6 +4,7 @@ import { nameOf, maskOf, demo } from "../../shared/engine.mjs";
 import { save } from "../csv.js";
 import { Database, Download, Upload } from "lucide-react";
 export default function Toolbar({
+  tour,
   estimated,
   scenarios,
   report,
@@ -45,13 +46,16 @@ export default function Toolbar({
       {" "}
       <div className="title">
         <div>
-          <small>
-            <Database size={14} />
-            {rows === demo
-              ? t("Datos de prueba", "Sample data")
-              : t("Datos importados", "Imported data")}{" "}
-            · {unit}
-          </small>
+          <div className="titleMeta">
+            <small>
+              <Database size={14} />
+              {rows === demo
+                ? t("Datos de prueba", "Sample data")
+                : t("Datos importados", "Imported data")}{" "}
+              · {unit}
+            </small>
+            {tour}
+          </div>
           <h1>
             {tab >= 2
               ? labels[tab]
