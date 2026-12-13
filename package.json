@@ -2,7 +2,7 @@
   "name": "shadowit",
   "version": "1.0.0",
   "scripts": {
-    "test": "node --test tests/engine.test.mjs tests/assistant.test.mjs tests/optimizer.test.mjs tests/prices.test.mjs tests/join.test.mjs tests/analysis.test.mjs tests/scenarios.test.mjs",
+    "test": "node --test tests/engine.test.mjs tests/recovery.test.mjs tests/assistant.test.mjs tests/optimizer.test.mjs tests/prices.test.mjs tests/join.test.mjs tests/analysis.test.mjs tests/scenarios.test.mjs",
     "build": "vite build",
     "start": "node server/local.mjs",
     "dev": "vite"

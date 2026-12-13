@@ -1,0 +1,66 @@
+.recovery {
+  margin: 20px 0;
+  padding: 24px;
+}
+.recovery p {
+  color: #4c6469;
+  line-height: 1.55;
+}
+.recoveryStats,
+.recoveryGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 18px 0;
+}
+.recoveryStats {
+  background: linear-gradient(110deg, #122630, #17473e);
+  color: #dcece9;
+  border-radius: 14px;
+  padding: 22px;
+}
+.recoveryStats strong {
+  display: block;
+  font-size: 23px;
+  color: #c2ff89;
+  margin-top: 8px;
+}
+.recoveryGrid label {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid #dae6e2;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+.recoveryGrid .chosen {
+  border-color: #65b89b;
+  background: #edf9f4;
+  color: #075a48;
+}
+.recoveryGrid input {
+  grid-column: 1/-1;
+  accent-color: #08765c;
+  width: 100%;
+  margin: 0;
+}
+.recoveryButtons {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+@media (max-width: 800px) {
+  .recoveryStats,
+  .recoveryGrid {
+    grid-template-columns: 1fr;
+  }
+  .recovery {
+    padding: 15px;
+  }
+  .recoveryStats strong {
+    font-size: 19px;
+  }
+}

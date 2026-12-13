@@ -11,7 +11,7 @@ ShadowIT cruza empleados, suscripciones y uso de software para detectar licencia
 ## Prueba la demo en un minuto
 
 1. Abre **Hallazgos**. El ejemplo identifica 11 licencias por revisar con un valor mensual de 219 USD. En el detector de sobrecostos, compara las 100 licencias de Slack con el plan Pro anual. La diferencia mensual es de 75 USD. No sumes ambos importes porque pueden incluir las mismas licencias.
-2. Abre **Comparador**. Con presupuesto adicional de 0 USD, la capacidad pasa de 11 a 14 personas si se autoriza recuperar todas las licencias pendientes.
+2. Abre **Comparador**. Con presupuesto adicional de 0 USD, la capacidad pasa de 11 a 14 personas al simular la recuperación. En **Recuperación selectiva**, pulsa **Probar sin recuperar** y luego **Usar sugerencia**. Con una licencia de Jira y dos de Adobe se alcanza esa misma capacidad.
 3. En **Inventario** agrega Zendesk u otra herramienta. Crea un perfil de Soporte técnico con Slack y Zendesk. Prueba hasta 20 perfiles, ajusta sus mínimos en el comparador y revisa el gasto. La aplicación avisa cuando la capacidad es estimada.
 4. Explora la gráfica del simulador y pulsa **Informe PDF** para descargar la comparación, el inventario y la revisión de precios.
 5. Ajusta el presupuesto y los mínimos por perfil. Abre **Escenarios** y guarda la comparación. Puedes recuperarla en el mismo navegador durante 30 días.

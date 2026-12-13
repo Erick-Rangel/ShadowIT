@@ -1,3 +1,4 @@
+import Recovery from "../components/Recovery";
 import { Download, ArrowRight } from "lucide-react";
 import { solve } from "../../shared/engine.mjs";
 import { outcome } from "../../shared/analysis.mjs";
@@ -190,6 +191,10 @@ export default function Compare({
           </button>
         </div>
       </div>
+      <Recovery
+        key={JSON.stringify([alt.min, alt.budget])}
+        {...{ alt, t, money, unit, convert }}
+      />{" "}
       <div className="hint">
         {!c
           ? next

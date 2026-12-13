@@ -4,3 +4,6 @@ dist/
 *.png
 .env*
 
+
+# Material de grabación local, separado del código público.
+/video-shadowit/
