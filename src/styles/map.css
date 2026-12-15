@@ -257,3 +257,5 @@
     opacity: 0.65;
   }
 }
+
+.fixInfo{display:inline-flex;gap:5px;flex-wrap:wrap;align-items:center;font-size:13px;margin:6px 10px}.fixInfo a,.fixInfo button{color:#00634b}.fixInfo button{border:1px solid #90c6b7;background:white;border-radius:6px;padding:5px;cursor:pointer}

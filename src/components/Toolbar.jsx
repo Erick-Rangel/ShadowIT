@@ -1,3 +1,4 @@
+import Fix from "./Fix";
 import { useState } from "react";
 import { FileText } from "lucide-react";
 import { nameOf, maskOf, demo } from "../../shared/engine.mjs";
@@ -25,6 +26,7 @@ export default function Toolbar({
   roles,
   mx,
   rate,
+  fix,
   fx,
   setFx,
 }) {
@@ -147,16 +149,13 @@ export default function Toolbar({
               max="1000"
               value={fx}
               onChange={(e) => setFx(e.target.value)}
-              onBlur={() => setFx(String(rate))}
+              onBlur={() => {
+                if (fix.manual) setFx(String(rate));
+              }}
             />{" "}
             MXN
           </label>
-          <span>
-            {t(
-              "Tipo de cambio manual. Ejemplo inicial de 18 MXN, sin cotización en vivo.",
-              "Manual exchange rate. Initial example of 18 MXN, no live quotes.",
-            )}
-          </span>
+          <Fix {...{ fix, rate, t }} />
         </div>
       )}{" "}
     </>

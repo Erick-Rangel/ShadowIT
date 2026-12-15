@@ -1,3 +1,4 @@
+import Fix from "./Fix";
 import { useRef, useEffect, useState } from "react";
 import { X, ChevronRight, ChevronLeft, Play } from "lucide-react";
 import { demo, solve } from "../../shared/engine.mjs";
@@ -20,6 +21,8 @@ export default function Tour({
   setEn,
   mx,
   setMX,
+  fix,
+  rate,
 }) {
   const ref = useRef(),
     content = useRef();
@@ -128,6 +131,7 @@ export default function Tour({
             <div className="tourProgress">
               <div style={{ width: (100 * (step + 1)) / pages.length + "%" }} />
             </div>
+            {mx && <Fix {...{ fix, rate, t }} />}
             <div className="tourBody" ref={content} tabIndex={-1}>
               <div aria-live="polite">
                 <h2>{pages[step][0]}</h2>

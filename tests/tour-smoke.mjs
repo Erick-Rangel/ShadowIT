@@ -25,7 +25,20 @@ try {
   assert.equal(await el(".tour .spot strong").textContent(), "$219");
   for (const i of [0, 1]) await el(".tourTop button").nth(i).click();
   assert.match(await el(".tourBody").innerText(), /seats to review/i);
-  assert.match(await el(".tourBody").innerText(), /3,942/);
+  await p.waitForFunction(
+    () =>
+      !document.querySelector(".tour .fixInfo").innerText.includes("Checking"),
+  );
+  const rate = Number(await el(".fx input").inputValue());
+  assert.equal(
+    await el(".tour .spot strong").textContent(),
+    "$" +
+      Number((219 * rate).toFixed(2)).toLocaleString("en-US", {
+        minimumFractionDigits: Number.isInteger(Number((219 * rate).toFixed(2)))
+          ? 0
+          : 2,
+      }),
+  );
   for (const i of [0, 1]) await el(".tourTop button").nth(i).click();
   await next();
   await el(".recoveryButtons button").last().click();

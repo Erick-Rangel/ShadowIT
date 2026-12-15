@@ -37,7 +37,8 @@ export default function App() {
 
   const [info, setInfo] = useState(sampleJoin),
     [group, setGroup] = useState(true);
-  const { mx, setMX, fx, setFx, rate, unit, money, convert } = useCurrency();
+  const { fix, mx, setMX, fx, setFx, rate, unit, money, convert } =
+    useCurrency();
   const roles = [
     t("Desarrollo", "Development"),
     t("Diseño", "Design"),
@@ -162,11 +163,24 @@ export default function App() {
         <Toolbar
           tour={
             <Tour
-              {...{ t, unit, money, convert, roles, en, setEn, mx, setMX }}
+              {...{
+                t,
+                unit,
+                money,
+                convert,
+                roles,
+                en,
+                setEn,
+                mx,
+                setMX,
+                fix,
+                rate,
+              }}
             />
           }
           estimated={estimated}
           report={{
+            fix,
             progress,
             links,
             args,
@@ -213,6 +227,7 @@ export default function App() {
             roles,
             mx,
             rate,
+            fix,
             fx,
             setFx,
           }}

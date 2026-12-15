@@ -25,7 +25,7 @@ ShadowIT cruza empleados, suscripciones y uso para identificar licencias que con
 | 20 | 60 | 560 | 5 | 48 |
 | 200 | 600 | 5600 | 23 | 228 |
 
-Para independientes, el caso útil es revisar suscripciones sin uso antes de renovar. Los equipos pueden comparar escenarios, definir hasta 20 perfiles y exportar un PDF. La simulación no modifica cuentas de proveedores. La vista inicia en USD en ambos idiomas y permite cambiar a MXN con tasa manual.
+Para independientes, el caso útil es revisar suscripciones sin uso antes de renovar. Los equipos pueden comparar escenarios, definir hasta 20 perfiles y exportar un PDF. La simulación no modifica cuentas de proveedores. La vista inicia en USD en ambos idiomas y permite cambiar a MXN con el FIX automático de Banxico o una tasa manual.
 
 ## Arquitectura en AWS
 

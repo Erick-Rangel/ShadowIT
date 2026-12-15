@@ -25,7 +25,7 @@ ShadowIT matches employee status, subscriptions and usage to find seats worth re
 | 20 | 60 | 560 | 5 | 48 |
 | 200 | 600 | 5600 | 23 | 228 |
 
-Freelancers can check unused subscriptions before renewal. Teams can compare scenarios, define up to 20 roles and export a PDF. The tool simulates decisions without modifying vendor accounts. USD is the default in both languages. MXN uses a manual rate.
+Freelancers can check unused subscriptions before renewal. Teams can compare scenarios, define up to 20 roles and export a PDF. The tool simulates decisions without modifying vendor accounts. USD is the default in both languages. MXN uses Banxico’s automatic FIX rate or a manual override.
 
 ## AWS architecture
 

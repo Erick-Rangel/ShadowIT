@@ -48,7 +48,7 @@ El mapa muestra las necesidades del equipo propuesto y el origen de las asignaci
 
 ## Moneda e idioma
 
-La divisa de entrada y cálculo es USD. Al elegir MXN, la pantalla y los informes convierten los importes mediante una tasa manual de pesos por dólar. El valor inicial de 18 es ilustrativo y no es una cotización de mercado. Para reimportar un inventario exportado elige USD antes de descargarlo. La vista inicia en USD en ambos idiomas. Cambiar el idioma respeta la moneda seleccionada. El navegador conserva la tasa y el idioma. Al recargar se restablecen los datos de prueba.
+La divisa de entrada y cálculo es USD. Al elegir MXN, la pantalla y los informes convierten los importes con el último FIX publicado por Banxico. La consulta se repite cada 30 minutos en MXN. Si falla, aparece la última tasa guardada con su fecha. Puedes escribir otra tasa para la sesión y volver al modo automático. Para reimportar un inventario exportado elige USD antes de descargarlo. La vista inicia en USD en ambos idiomas. Cambiar el idioma respeta la moneda seleccionada. El navegador conserva la tasa y el idioma. Al recargar se restablecen los datos de prueba.
 
 ## Pruebas de integración
 
@@ -121,7 +121,7 @@ Ejecuta `node tests/catalog-smoke.mjs` para probar el alta de Zendesk, el mapa, 
 
 En **Inventario** o **Hallazgos**, abre **Catálogo de precios**. Elige el plan del contrato y verifica su plazo y tipo de licencia en la fuente. La selección conserva el precio contratado. Puedes quitarla con **Cambiar plan → Quitar referencia**. El catálogo se distribuye con la aplicación y se revisa manualmente. Cada visita usa la versión publicada, sin consultas automáticas a proveedores.
 
-La revisión del 11 de diciembre de 2026 incluye 20 tarifas de [GitHub](https://github.com/pricing), [Slack](https://slack.com/pricing), [Zendesk](https://www.zendesk.com/pricing/), [Notion](https://www.notion.com/pricing), [Figma](https://www.figma.com/pricing/) y [Adobe](https://www.adobe.com/creativecloud/business/teams/plans.html). Los importes son mensuales por licencia o agente, en USD de Estados Unidos, sin promociones temporales. El precio de planes anuales es su equivalente mensual. La conversión manual a MXN no representa una cotización local. Al actualizar `shared/prices.mjs` verifica todos los planes antes de modificar la fecha.
+La revisión del 11 de diciembre de 2026 incluye 20 tarifas de [GitHub](https://github.com/pricing), [Slack](https://slack.com/pricing), [Zendesk](https://www.zendesk.com/pricing/), [Notion](https://www.notion.com/pricing), [Figma](https://www.figma.com/pricing/) y [Adobe](https://www.adobe.com/creativecloud/business/teams/plans.html). Los importes son mensuales por licencia o agente, en USD de Estados Unidos, sin promociones temporales. El precio de planes anuales es su equivalente mensual. La conversión a MXN no representa una cotización local. Al actualizar `shared/prices.mjs` verifica todos los planes antes de modificar la fecha.
 
 El inventario de prueba supone Slack Pro anual, Notion Plus anual, Figma Professional Full anual y Adobe Creative Cloud Pro para equipos. Los CSV importados empiezan sin referencias. Se requiere coincidencia del nombre de la aplicación, sin distinguir mayúsculas. Los planes se guardan por identificador con la comparación en DynamoDB. Al abrirla se utilizan las tarifas de la versión publicada. Para conservar la referencia histórica descarga el PDF.
 

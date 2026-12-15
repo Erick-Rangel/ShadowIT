@@ -10,6 +10,7 @@ export async function downloadReport({
   alt,
   unit,
   rate,
+  fix,
   t,
   money,
   roles,
@@ -78,7 +79,9 @@ export async function downloadReport({
         unit +
         (unit === "MXN"
           ? "   /   " +
-            t("Tasa manual", "Manual rate") +
+            (fix && !fix.manual
+              ? "FIX " + fix.date
+              : t("Tasa manual", "Manual rate")) +
             "  1 USD = " +
             rate +
             " MXN"

@@ -1,3 +1,4 @@
+import { getFix } from "./fix.mjs";
 import { readFileSync } from "node:fs";
 import { solve } from "../shared/engine.mjs";
 import { scenarioAPI, memoryStore } from "./scenarios.mjs";
@@ -22,6 +23,10 @@ export async function handler(event) {
         "default-src 'self'; font-src data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'",
     },
   });
+  if (method === "GET" && path === "/api/fix") {
+    const fix = await getFix();
+    return reply(fix ? 200 : 503, JSON.stringify(fix));
+  }
   if (method === "GET" && path === "/favicon.ico") {
     return reply(
       200,

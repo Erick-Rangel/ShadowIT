@@ -25,7 +25,7 @@ export default defineConfig({
       },
       // Lambda recibe un paquete plano con los mismos módulos usados por la web.
       writeBundle() {
-        for (const module of ["aws-store", "scenarios"]) {
+        for (const module of ["aws-store", "scenarios", "fix"]) {
           writeFileSync(
             "dist/" + module + ".mjs",
             readFileSync("server/" + module + ".mjs", "utf8")
